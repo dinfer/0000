@@ -2,14 +2,18 @@ import { Camera, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from
 import { house } from './house'
 import fragment from './paint.frag?raw'
 
-export function createScene(canvas) {
+import { createEnvironment } from './environment'
+import { frameStats } from './stats'
+
+export function createScene(canvas, report) {
+  const stats = frameStats(report)
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false })
   if (!context) throw Error('当前设备未启用 WebGL2')
   const renderer = new Renderer({ canvas })
   const gl = renderer.gl
-  gl.clearColor(0, 0, 0, 0)
+  gl.clearColor(0.963, 0.947, 0.901, 0)
   const camera = new Camera(gl)
-  const target = new RenderTarget(gl)
+  const target = new RenderTarget(gl, { color: 2 })
   // Fixed noise tile for paper fibres and surface granulation.
   const bytes = new Uint8Array(256 * 256)
   for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(128 + 127 * Math.sin(i * i * 31.37 + i * 0.73))
@@ -24,8 +28,15 @@ export function createScene(canvas) {
     generateMipmaps: false,
     minFilter: gl.LINEAR,
   })
-  const uniforms = { scene: { value: target.texture }, grain: { value: grain }, size: { value: [0, 0] } }
+  const uniforms = {
+    strokes: { value: target.textures[1] },
+    scene: { value: target.texture },
+    grain: { value: grain },
+    size: { value: [0, 0] },
+  }
   for (const key of ['ink', 'wet', 'paper', 'mode', 'scale', 'haze', 'light']) uniforms[key] = { value: 0 }
+  const environment = createEnvironment(gl, uniforms)
+  environment.layers.forEach(stats.track)
   const paint = new Mesh(gl, {
     geometry: new Triangle(gl),
     program: new Program(gl, {
@@ -39,6 +50,7 @@ export function createScene(canvas) {
     void main(){ uv=position.xy*.5+.5; gl_Position=vec4(position.xy,0.,1.); }`,
     }),
   })
+  stats.track(paint)
   const program = new Program(gl, {
     uniforms,
     cullFace: null,
@@ -55,7 +67,9 @@ export function createScene(canvas) {
     uniform sampler2D grain;
     uniform float mode,light;
     in vec3 p,N,color;
-    out vec4 frag;
+    uniform mat4 modelViewMatrix;
+    layout(location=0) out vec4 frag;
+    layout(location=1) out vec4 brush;
     float noise(vec2 uv){return texture(grain,uv/256.).r-.5;}
     void main(){
       vec2 uv=p.xy+p.z*vec2(.97,.24);
@@ -72,17 +86,20 @@ export function createScene(canvas) {
         float warmth=exp(-dot(d,d)*2.)+.6*exp(-dot(p-vec3(0.,1.8,1.8),p-vec3(0.,1.8,1.8)));
         c+=vec3(1.,.45,.094)*light*warmth*.54;
       }
+      vec3 v=vec3(noise(uv*14.),noise(uv*17.+24.),noise(uv*12.-52.));
+      vec2 shift=(mat3(modelViewMatrix)*v).xy;
+      brush=vec4(.5+shift*.7,.5+.61*v.x+f,1.);
       frag=vec4(c,1.);
     }`,
   })
   let model, previous, frame, settings
-  function draw() {
+  function draw(now) {
     frame = 0
     const { yaw, tilt, zoom, lift, pitch, tiles } = settings
     const key = [lift, pitch, tiles].join()
     if (key !== previous) {
       model?.geometry.remove()
-      model = new Mesh(gl, { geometry: house(gl, settings), program })
+      model = stats.track(new Mesh(gl, { geometry: house(gl, settings), program }))
       previous = key
     }
     const w = canvas.clientWidth,
@@ -102,8 +119,13 @@ export function createScene(canvas) {
     for (const k in settings) if (uniforms[k]) uniforms[k].value = settings[k]
     uniforms.size.value = [canvas.width, canvas.height]
     uniforms.scale.value = span * renderer.dpr
-    renderer.render({ scene: model, camera, target })
+    environment.update(settings)
+    stats.begin()
+    renderer.render({ scene: environment.root, camera, target })
+    renderer.render({ scene: model, camera, target, clear: false })
     renderer.render({ scene: paint })
+    stats.end(now, settings.continuous)
+    if (settings.continuous) frame = requestAnimationFrame(draw)
   }
   return {
     update(next) {
@@ -113,11 +135,12 @@ export function createScene(canvas) {
     dispose() {
       cancelAnimationFrame(frame)
       model?.geometry.remove()
+      environment.dispose()
       paint.geometry.remove()
       program.remove()
       paint.program.remove()
       gl.deleteTexture(grain.texture)
-      gl.deleteTexture(target.texture.texture)
+      for (const t of target.textures) gl.deleteTexture(t.texture)
       gl.deleteRenderbuffer(target.depthBuffer)
       gl.deleteFramebuffer(target.buffer)
     },

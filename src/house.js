@@ -133,7 +133,9 @@ export function house(gl, { lift, pitch, tiles }) {
         b = point((j + 1) / 12)
       for (const v of [1, -1]) {
         const at = ([x, y, z]) => [x, y, -0.25 + v * (z + 0.25)]
-        face(plaster, at(a), at(b), at([x, 5.1, b[2]]), at([x, 5.1, a[2]]))
+        // Mirroring a half-gable reverses its winding. Keep both halves facing out.
+        const quad = [at(a), at(b), at([x, 5.1, b[2]]), at([x, 5.1, a[2]])]
+        face(plaster, ...(side === v ? quad : quad.reverse()))
         stroke(ink, at(a), at(b), 0.055)
       }
     }
