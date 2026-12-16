@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "depth": {
+      "$ref": "#/$defs/__schema0"
+    }
+  },
+  "additionalProperties": false,
+  "description": "枯树图元参数",
+  "$defs": {
+    "__schema0": {
+      "default": 7,
+      "title": "枝级",
+      "description": "主枝最大递归深度",
+      "step": 1,
+      "unit": "",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema1": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 9,
+      "multipleOf": 1
+    }
+  }
+}

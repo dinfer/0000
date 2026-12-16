@@ -1,6 +1,6 @@
 import { Geometry, Mesh, Transform, Raycast } from 'ogl'
 import { createAssetCache } from './assets'
-import { batch } from './batch'
+import { batch, applyTRS } from './batch'
 
 // Share prototypes while arranging objects. Rebuild the static batch on leaving the editor.
 export function createMeshes(gl, program, stats) {
@@ -21,7 +21,7 @@ export function createMeshes(gl, program, stats) {
     for (const g of geometries.values()) g.remove()
     geometries.clear()
   }
-  function update({ instances, editing, lift, pitch, tiles }) {
+  function update({ instances, editing, lift, pitch, tiles, inspect }) {
     if (!instances.length) {
       clear()
       lastItems = instances
@@ -31,7 +31,10 @@ export function createMeshes(gl, program, stats) {
     const key = JSON.stringify([editing, lift, pitch, tiles, instances.map((o) => [o.id, o.asset, o.params])])
     if (key !== lastKey || (!editing && instances !== lastItems)) {
       clear()
-      const parts = resolve(instances, { residence: { lift, pitch, tiles } })
+      const parts = resolve(instances, {
+        residence: { lift, pitch, tiles },
+        ...(inspect && { roof: { lift, pitch, tiles }, walls: { lift, pitch } }),
+      })
       const sources = editing ? parts : [{ geometry: batch(parts) }]
       for (const part of sources) {
         if (!geometries.has(part.geometry)) geometries.set(part.geometry, geometry(part.geometry))
@@ -43,10 +46,7 @@ export function createMeshes(gl, program, stats) {
     }
     if (editing) {
       root.children.forEach((mesh, i) => {
-        const { position, yaw = 0, scale = [1, 1, 1] } = instances[i]
-        mesh.position.set(...position)
-        mesh.rotation.y = yaw
-        mesh.scale.set(...scale)
+        applyTRS(mesh, instances[i])
       })
     }
     lastItems = instances

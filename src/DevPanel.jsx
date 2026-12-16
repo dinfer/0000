@@ -4,6 +4,7 @@ import { materials } from './materials'
 import { useState } from 'preact/hooks'
 import {
   shapeControls,
+  multipliers,
   cameraControls,
   inkControls,
   environmentControls,
@@ -47,12 +48,6 @@ function Sliders({ items, params, adjust }) {
     </label>
   ))
 }
-
-const multipliers = [
-  ['wet', '晕染', 0, 1.5],
-  ['ink', '墨线', 0, 1.5],
-  ['grain', '颗粒', 0, 1.5],
-]
 
 function MaterialControls({ params, update }) {
   const [key, select] = useState('lattice')

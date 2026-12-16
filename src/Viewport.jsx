@@ -70,8 +70,11 @@ function bindGestures(el, scene, editor) {
       const axis = handle
       modify(drag, (o) => {
         if (axis === 3) {
-          const a = (o.yaw ?? 0) - turn
-          return { ...o, yaw: Math.atan2(Math.sin(a), Math.cos(a)) }
+          const a = (o.rotation?.[1] ?? 0) - turn
+          return {
+            ...o,
+            rotation: [o.rotation?.[0] ?? 0, Math.atan2(Math.sin(a), Math.cos(a)), o.rotation?.[2] ?? 0],
+          }
         }
         if (axis === 4) {
           const scale = o.scale ?? [1, 1, 1]
@@ -145,7 +148,9 @@ export function Viewport({
             <b
               style={{
                 transform:
-                  'rotate(' + (params.yaw - (instances.find((o) => o.id === selected)?.yaw ?? 0)) + 'rad)',
+                  'rotate(' +
+                  (params.yaw - (instances.find((o) => o.id === selected)?.rotation?.[1] ?? 0)) +
+                  'rad)',
               }}
             />
           )}

@@ -1,0 +1,138 @@
+{
+  "version": 2,
+  "entryScene": "village",
+  "materials": {
+    "plaster": {
+      "wet": 1,
+      "ink": 1,
+      "grain": 1
+    },
+    "tile": {
+      "wet": 0.72,
+      "ink": 1,
+      "grain": 0.92
+    },
+    "timber": {
+      "wet": 0.48,
+      "ink": 1,
+      "grain": 0.85
+    },
+    "lattice": {
+      "wet": 0.05,
+      "ink": 0.84,
+      "grain": 0.32
+    },
+    "stone": {
+      "wet": 0.85,
+      "ink": 1,
+      "grain": 1
+    },
+    "bark": {
+      "wet": 0.38,
+      "ink": 1,
+      "grain": 0.84
+    },
+    "grass": {
+      "wet": 0.8,
+      "ink": 1,
+      "grain": 1
+    }
+  },
+  "models": {
+    "residence": {
+      "name": "民居",
+      "children": [
+        {
+          "id": "foundation",
+          "primitive": "foundation"
+        },
+        {
+          "id": "walls",
+          "primitive": "walls"
+        },
+        {
+          "id": "roof",
+          "primitive": "roof"
+        },
+        {
+          "id": "openings",
+          "primitive": "openings"
+        },
+        {
+          "id": "frame",
+          "primitive": "frame"
+        },
+        {
+          "id": "left",
+          "primitive": "lantern",
+          "position": [-1.54, 0, 0]
+        },
+        {
+          "id": "right",
+          "primitive": "lantern",
+          "position": [1.54, 0, 0]
+        }
+      ]
+    }
+  },
+  "scenes": {
+    "village": {
+      "camera": {},
+      "render": {},
+      "objects": [
+        {
+          "id": "house-1",
+          "position": [0, 0, 0],
+          "model": "residence"
+        },
+        {
+          "id": "tree-1",
+          "position": [-3.72, 0, 2.25],
+          "primitive": "bareTree"
+        },
+        {
+          "id": "grass-0",
+          "position": [-3.4, 0, 2.65],
+          "scale": [1.08, 1.08, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-1",
+          "position": [-3, 0, 2.63],
+          "scale": [0.72, 0.72, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-2",
+          "position": [2.65, 0, 2.64],
+          "scale": [0.84, 0.84, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-3",
+          "position": [3.14, 0, 2.61],
+          "scale": [1.22, 1.22, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-4",
+          "position": [3.59, 0, 1.82],
+          "scale": [0.88, 0.88, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-5",
+          "position": [3.56, 0, -1.64],
+          "scale": [1.1, 1.1, 1],
+          "primitive": "tuft"
+        },
+        {
+          "id": "grass-6",
+          "position": [-1.54, 0, 2.74],
+          "scale": [0.54, 0.54, 1],
+          "primitive": "tuft"
+        }
+      ]
+    }
+  }
+}

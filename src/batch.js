@@ -1,3 +1,14 @@
+import { Transform, Mat3, Vec3 } from 'ogl'
+
+export function applyTRS(target, { position = [0, 0, 0], rotation = [0, 0, 0], scale = [1, 1, 1] }) {
+  target.position.set(...position)
+  target.rotation.order = 'XYZ'
+  target.rotation.set(...rotation)
+  target.scale.set(...scale)
+  target.updateMatrix()
+  return target.matrix
+}
+
 // Bake static instances together. Prototypes remain local and immutable.
 export function batch(parts) {
   const length = parts.reduce((sum, p) => sum + p.geometry.position.length, 0)
@@ -5,34 +16,31 @@ export function batch(parts) {
     normal = new Float32Array(length),
     pigment = new Uint8Array((length / 3) * 4)
   let offset = 0
+  const transform = new Transform(),
+    v = new Vec3(),
+    normals = new Mat3()
   for (const { geometry, instance } of parts) {
-    const {
-      position: [x, y, z],
-      scale: [sx, sy, sz] = [1, 1, 1],
-      yaw = 0,
-    } = instance
-    const c = Math.cos(yaw),
-      s = Math.sin(yaw)
     const p = geometry.position,
       n = geometry.normal
     pigment.set(geometry.pigment, (offset / 3) * 4)
-    if (!yaw && !x && !y && !z && sx === 1 && sy === 1 && sz === 1) {
+    if (
+      !instance.position?.some(Boolean) &&
+      !instance.rotation?.some(Boolean) &&
+      !instance.scale?.some((x) => x !== 1)
+    ) {
       position.set(p, offset)
       normal.set(n, offset)
     } else {
+      const matrix = applyTRS(transform, instance)
+      normals.getNormalMatrix(matrix)
       for (let i = 0; i < p.length; i += 3) {
-        const j = offset + i
-        position[j] = x + c * sx * p[i] + s * sz * p[i + 2]
-        position[j + 1] = y + sy * p[i + 1]
-        position[j + 2] = z - s * sx * p[i] + c * sz * p[i + 2]
-        // Inverse transpose for nonuniform scale.
-        const a = n[i] / sx,
-          b = n[i + 1] / sy,
-          d = n[i + 2] / sz
-        const len = Math.hypot(a, b, d) || 1
-        normal[j] = (c * a + s * d) / len
-        normal[j + 1] = b / len
-        normal[j + 2] = (c * d - s * a) / len
+        v.fromArray(p, i)
+          .applyMatrix4(matrix)
+          .toArray(position, offset + i)
+        v.fromArray(n, i)
+          .applyMatrix3(normals)
+          .normalize()
+          .toArray(normal, offset + i)
       }
     }
     offset += p.length

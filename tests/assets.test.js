@@ -22,7 +22,7 @@ test('roof adjustments regenerate only the house, grass shares one prototype', (
 test('instances transform independently without changing the prototype', () => {
   const parts = createAssetCache()([
     { asset: 'tuft', position: [0, 0, 0] },
-    { asset: 'tuft', position: [1, 2, 3], scale: [2, 3, 1], yaw: Math.PI / 2 },
+    { asset: 'tuft', position: [1, 2, 3], scale: [2, 3, 1], rotation: [0, Math.PI / 2, 0] },
   ])
   const { position, normal } = batch(parts)
   const local = parts[0].geometry.position

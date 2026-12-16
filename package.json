@@ -5,11 +5,16 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "schema": "node scripts/schema.js",
+    "schema:check": "node scripts/schema.js --check",
+    "prebuild": "npm run schema:check",
+    "test": "node --test"
   },
   "dependencies": {
     "ogl": "^1.0.11",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.6",

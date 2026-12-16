@@ -1,5 +1,5 @@
 import { Vec3 } from 'ogl'
-import { materials } from '../materials.js'
+import { materialIds } from '../config/materialIds.js'
 const { cos, sin, abs, PI } = Math
 
 export function generate(generator, params) {
@@ -7,7 +7,7 @@ export function generate(generator, params) {
     normals = [],
     colors = []
   function use(name) {
-    const { id } = materials[name]
+    const { id } = materialIds[name]
     function face(color, a, b, c, d) {
       const n = new Vec3().cross(new Vec3().sub(b, a), new Vec3().sub(c, a)).normalize()
       for (const v of d ? [a, b, c, a, c, d] : [a, b, c]) {

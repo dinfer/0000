@@ -15,11 +15,16 @@ export function ScenePanel({ scene, selected, choose, edit, modify, saved, navig
   const index = [0, 2, 1][axis]
   const size = object?.scale?.[1] ?? 1
   const value =
-    axis === 4 ? size : axis === 3 ? ((object?.yaw ?? 0) * 180) / Math.PI : (object?.position[index] ?? 0)
+    axis === 4
+      ? size
+      : axis === 3
+        ? ((object?.rotation?.[1] ?? 0) * 180) / Math.PI
+        : (object?.position[index] ?? 0)
   function adjust(next) {
     const v = Math.max(min, Math.min(max, +next.toFixed(3)))
     modify(selected, (o) => {
-      if (axis === 3) return { ...o, yaw: (v * Math.PI) / 180 }
+      if (axis === 3)
+        return { ...o, rotation: [o.rotation?.[0] ?? 0, (v * Math.PI) / 180, o.rotation?.[2] ?? 0] }
       if (axis === 4) return { ...o, scale: (o.scale ?? [1, 1, 1]).map((x) => (x * v) / size) }
       return { ...o, position: o.position.map((x, i) => (i === index ? v : x)) }
     })

@@ -1,16 +1,23 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { groundDelta, newInstance, saveScene, loadScene } from '../src/sceneData.js'
+import { groundDelta, newInstance, saveScene, loadScene, toGame } from '../src/sceneData.js'
+import { game } from '../src/config/game.js'
 import seed from '../src/scene.json' with { type: 'json' }
 
 test('a duplicate keeps the source transform and has a distinct id and location', () => {
-  const source = { id: 'house-1', asset: 'residence', position: [0, 0, 0], scale: [0.8, 0.8, 0.8], yaw: 1.3 }
+  const source = {
+    id: 'house-1',
+    asset: 'residence',
+    position: [0, 0, 0],
+    scale: [0.8, 0.8, 0.8],
+    rotation: [0.4, 1.3, 0.2],
+  }
   const second = newInstance([source], source.asset, source)
   const third = newInstance([source, second], source.asset, source)
   assert.equal(new Set([source, second, third].map((o) => o.id)).size, 3)
   assert.notDeepEqual(source.position, second.position)
   assert.notDeepEqual(second.position, third.position)
-  assert.equal(second.yaw, source.yaw)
+  assert.deepEqual(second.rotation, source.rotation)
   assert.deepEqual(second.scale, source.scale)
 })
 test('ground drag accounts for orbit and zoom', () => {
@@ -22,8 +29,31 @@ test('the same scene document can be saved and restored, including an empty scen
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
   t.after(() => delete globalThis.localStorage)
   const scene = loadScene()
-  assert.deepEqual(scene.instances, seed.instances)
+  assert.deepEqual(toGame(scene), game)
   const empty = { ...scene, instances: [] }
   saveScene(empty)
   assert.deepEqual(loadScene(), empty)
+})
+
+test('v1 phone drafts keep object transforms, roof, paint and game camera through export', (t) => {
+  const scene = structuredClone(seed)
+  scene.instances[1].yaw = 0.7
+  scene.params = { zoom: 1.25, lift: 0.8, tiles: 26, materials: { tile: { wet: 0.3 } } }
+  const old = JSON.stringify({ base: JSON.stringify(seed), scene })
+  const store = new Map([['moju-scene-v1', old]])
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
+  t.after(() => delete globalThis.localStorage)
+  const draft = loadScene()
+  saveScene(draft)
+  assert.equal(store.get('moju-scene-v1'), old)
+  const doc = toGame(loadScene())
+  assert.equal(doc.version, 2)
+  assert.equal(doc.scenes.village.camera.zoom, 1.25)
+  assert.deepEqual(doc.scenes.village.objects[1].rotation, [0, 0.7, 0])
+  assert.deepEqual(doc.scenes.village.objects[3].scale, seed.instances[3].scale)
+  assert.deepEqual(doc.materials.tile, { ...game.materials.tile, wet: 0.3 })
+  const get = (k) => doc.models.residence.children.find((c) => c.primitive === k).params
+  assert.equal(get('roof').tiles, 26)
+  assert.equal(get('walls').lift, 0.8)
+  assert.equal(get('roof').lift, 0.8)
 })

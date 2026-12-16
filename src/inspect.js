@@ -1,26 +1,13 @@
 import { view } from './settings.js'
 
-export const subjects = {
-  residence: '民居',
-  bareTree: '枯树',
-  tuft: '草丛',
-  roof: '屋顶',
-  walls: '墙体',
-  foundation: '地基',
-  frame: '木构',
-  openings: '门窗',
-  window: '单窗',
-  lantern: '灯笼',
-}
+import { game } from './config/game.js'
+import { primitives } from './config/primitives.js'
+export const subjects = Object.fromEntries(
+  Object.entries({ ...game.models, ...primitives }).map(([key, v]) => [key, v.name]),
+)
 export function inspectionInstance(subject) {
   if (!Object.hasOwn(subjects, subject)) return null
-  const whole = ['residence', 'bareTree', 'tuft'].includes(subject)
-  return {
-    id: 'inspect',
-    asset: whole ? subject : 'residence',
-    position: [0, 0, 0],
-    params: whole ? {} : { part: subject },
-  }
+  return { id: 'inspect', asset: subject, position: subject === 'lantern' ? [1.54, 0, 0] : [0, 0, 0] }
 }
 export function inspectionView(subject) {
   return {
