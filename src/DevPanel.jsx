@@ -1,7 +1,14 @@
+import { subjects } from './inspect'
 import { ScenePanel } from './ScenePanel'
 import { materials } from './materials'
 import { useState } from 'preact/hooks'
-import { shapeControls, cameraControls, inkControls, defaults, view } from './settings'
+import {
+  shapeControls,
+  cameraControls,
+  inkControls,
+  environmentControls,
+  environmentDefaults,
+} from './settings'
 
 export function Metrics({ metrics, continuous }) {
   const { fps, ms, triangles, draws } = metrics || {}
@@ -92,6 +99,28 @@ function Performance({ metrics, continuous, run, pinned, pin }) {
   )
 }
 
+function Environment({ params, update }) {
+  const [sun, showSun] = useState(false)
+  return (
+    <>
+      <div class="axes sky">
+        <button aria-pressed={!sun} onClick={() => showSun(false)}>
+          远山
+        </button>
+        <button aria-pressed={sun} onClick={() => showSun(true)}>
+          落日
+        </button>
+        <button onClick={() => update(environmentDefaults)}>重置环境</button>
+      </div>
+      <Sliders
+        items={sun ? environmentControls.slice(4) : environmentControls.slice(0, 4)}
+        params={params}
+        adjust={(key, value) => update({ mode: 3, [key]: value })}
+      />
+    </>
+  )
+}
+
 export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
   if (!open) return null
   const update = (patch) => set((p) => ({ ...p, ...patch }))
@@ -102,16 +131,39 @@ export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
   return (
     <aside id="tools" aria-label="开发工具">
       <nav>
-        {['视图', '场景', '形制', '笔墨', '材质', '性能'].map((name) => (
+        {['视图', '场景', '环境', '形制', '笔墨', '材质', '性能'].map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}>
             {name}
           </button>
         ))}
       </nav>
       <section key={tab}>
-        {tab === '场景' && <ScenePanel {...editor} set={set} />}
+        {tab === '场景' && <ScenePanel {...editor} />}
         {tab === '视图' && (
           <>
+            <div class="inspect-row">
+              <select
+                aria-label="查看对象"
+                value={editor.subject}
+                onChange={(e) => editor.inspect(e.currentTarget.value)}
+              >
+                <option value="">完整场景</option>
+                {Object.entries(subjects).map(([key, name]) => (
+                  <option key={key} value={key}>
+                    单看 · {name}
+                  </option>
+                ))}
+              </select>
+              <button onClick={editor.resetCamera}>复位视角</button>
+              <button
+                onClick={() => {
+                  editor.resetArt()
+                  editor.resetCamera()
+                }}
+              >
+                恢复默认
+              </button>
+            </div>
             <div class="modes">
               {['结构', '线稿', '设色', '水墨'].map((name, i) => (
                 <button key={name} aria-pressed={params.mode === i} onClick={() => update({ mode: i })}>
@@ -119,13 +171,27 @@ export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
                 </button>
               ))}
             </div>
-            <Sliders items={cameraControls} {...{ params, adjust }} />
-            <div class="actions">
-              <button onClick={() => update(view)}>复位视角</button>
-              <button onClick={() => set(defaults)}>恢复默认</button>
-            </div>
+            <Sliders
+              items={cameraControls}
+              params={params}
+              adjust={(key, value) => editor.navigate((p) => ({ ...p, [key]: value }))}
+            />
+            {!editor.subject && (
+              <div class="actions camera-actions">
+                <button onClick={editor.recallCamera}>回到游戏机位</button>
+                <button aria-label="设为游戏机位" disabled={editor.atGameCamera} onClick={editor.applyCamera}>
+                  {editor.atGameCamera ? '已是游戏机位' : '设为游戏机位'}
+                </button>
+              </div>
+            )}
+            <small>
+              {editor.subject
+                ? '自动取景 · 只预览当前部件，退出请选完整场景'
+                : '双指平移或缩放 · 关闭 Dev 查看游戏机位'}
+            </small>
           </>
         )}
+        {tab === '环境' && <Environment {...{ params, update }} />}
         {tab === '形制' && <Sliders items={shapeControls} {...{ params, adjust }} />}
         {tab === '笔墨' && <Sliders items={inkControls} {...{ params, adjust }} />}
         {tab === '材质' && <MaterialControls {...{ params, update }} />}

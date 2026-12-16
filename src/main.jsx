@@ -1,38 +1,51 @@
 import { render } from 'preact'
-import { useState, useEffect } from 'preact/hooks'
+import { useState } from 'preact/hooks'
 import { Viewport } from './Viewport'
 import { DevPanel, Metrics } from './DevPanel'
-import { loadScene, saveScene } from './sceneData'
+import { useEditor } from './useEditor'
 import './style.css'
 
 function App() {
-  const [scene, change] = useState(loadScene)
-  const { params, instances } = scene
-  const set = (next) => change((s) => ({ ...s, params: typeof next === 'function' ? next(s.params) : next }))
-  const [selected, choose] = useState(instances[0]?.id)
-  const [tab, select] = useState('视图')
-  const [saved, status] = useState(false)
-  const edit = (fn) => change((s) => ({ ...s, instances: fn(s.instances) }))
-  const modify = (id, fn) => edit((items) => items.map((o) => (o.id === id ? fn(o) : o)))
-  const editor = { scene, selected, choose, edit, modify, saved }
+  const [tab, selectTab] = useState('视图')
   const [open, toggle] = useState(false)
   const [continuous, run] = useState(false)
   const [pinned, pin] = useState(false)
   const [metrics, report] = useState(null)
-  const editing = open && tab === '场景'
-  useEffect(() => {
-    try {
-      saveScene(scene)
-      status(true)
-    } catch {
-      status(false)
-    }
-  }, [scene])
+  const editor = useEditor(open, tab)
+  const { params, set, history, dispatch, subject, inspect } = editor
+  const select = (name) => {
+    if (subject && ['场景', '环境'].includes(name)) inspect('')
+    selectTab(name)
+  }
   return (
-    <main class={open ? 'editing' : ''}>
-      <Viewport {...{ params, set, continuous, report, instances, editing, selected, choose, modify }} />
+    <main
+      class={open ? 'editing' : ''}
+      onPointerDownCapture={editor.begin}
+      onPointerUpCapture={editor.end}
+      onPointerCancelCapture={editor.end}
+    >
+      <Viewport {...editor} continuous={continuous} report={report} />
       <header>
-        {(pinned || continuous) && <Metrics {...{ metrics, continuous }} />}
+        {open && (
+          <div class="history">
+            <button disabled={!history.past.length} onClick={() => dispatch({ type: 'undo' })}>
+              ↶ 撤销
+            </button>
+            <button disabled={!history.future.length} onClick={() => dispatch({ type: 'redo' })}>
+              ↷ 重做
+            </button>
+          </div>
+        )}
+        {subject && !open && (
+          <button class="dev back" onClick={() => inspect('')}>
+            返回场景
+          </button>
+        )}
+        {(pinned || continuous) && (
+          <div class="stats-overlay">
+            <Metrics {...{ metrics, continuous }} />
+          </div>
+        )}
         <button class="dev" aria-expanded={open} aria-controls="tools" onClick={() => toggle(!open)}>
           <svg
             width="16"

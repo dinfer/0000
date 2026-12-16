@@ -3,7 +3,9 @@ import { useEffect, useRef, useState } from 'preact/hooks'
 import { createScene } from './render'
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
-function bindGestures(el, set, scene, editor) {
+function bindGestures(el, scene, editor) {
+  const set = (fn) => editor.current.navigate(fn)
+  let handle, center
   let drag,
     pinch = false
   const touches = new Map()
@@ -16,12 +18,14 @@ function bindGestures(el, set, scene, editor) {
     touches.set(e.pointerId, e)
     pinch = touches.size > 1
     drag = null
+    handle = 0
     const { editing, choose, selected, marker } = editor.current
     if (editing && !pinch) {
       const rect = marker?.getBoundingClientRect()
-      const onMarker =
-        rect &&
-        Math.hypot(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2) < 20
+      center = rect && [rect.left + rect.width / 2, rect.top + rect.height / 2]
+      const distance = center ? Math.hypot(e.clientX - center[0], e.clientY - center[1]) : Infinity
+      const onMarker = distance < (editor.current.axis === 3 ? 55 : editor.current.axis >= 2 ? 49 : 22)
+      if (onMarker && (editor.current.axis !== 3 || distance > 16)) handle = editor.current.axis
       const id = onMarker ? selected : scene.current.pick(e.clientX, e.clientY)
       if (id) {
         choose(id)
@@ -37,7 +41,21 @@ function bindGestures(el, set, scene, editor) {
     touches.set(e.pointerId, e)
     if (before) {
       const ratio = distance() / before
-      set((p) => ({ ...p, zoom: clamp(p.zoom * ratio, 0.56, 2.35) }))
+      const { params } = editor.current
+      const [x, z] = groundDelta(
+        (e.clientX - old.clientX) / 2,
+        (e.clientY - old.clientY) / 2,
+        scene.current.pixelsPerMetre,
+        params,
+      )
+      set((p) => ({
+        ...p,
+        zoom: clamp(p.zoom * ratio, 0.56, 2.35),
+        ...(!params.inspect && {
+          centerX: clamp(p.centerX - x, -20, 20),
+          centerZ: clamp(p.centerZ - z, -20, 20),
+        }),
+      }))
     } else if (touches.size === 1 && !pinch && drag && editor.current.editing) {
       const { modify, params } = editor.current
       const [dx, dz] = groundDelta(
@@ -46,8 +64,22 @@ function bindGestures(el, set, scene, editor) {
         scene.current.pixelsPerMetre,
         params,
       )
+      const up = old.clientY - e.clientY
+      const angle = (pt) => Math.atan2(pt.clientY - center[1], pt.clientX - center[0])
+      const turn = handle === 3 ? angle(e) - angle(old) : 0
+      const axis = handle
       modify(drag, (o) => {
+        if (axis === 3) {
+          const a = (o.yaw ?? 0) - turn
+          return { ...o, yaw: Math.atan2(Math.sin(a), Math.cos(a)) }
+        }
+        if (axis === 4) {
+          const scale = o.scale ?? [1, 1, 1]
+          const ratio = clamp(scale[1] * Math.exp(up / 120), 0.1, 3) / scale[1]
+          return { ...o, scale: scale.map((v) => v * ratio) }
+        }
         const [x, y, z] = o.position
+        if (axis === 2) return { ...o, position: [x, clamp(y + up / scene.current.pixelsPerMetre, -3, 8), z] }
         return { ...o, position: [clamp(x + dx, -20, 20), y, clamp(z + dz, -20, 20)] }
       })
     } else if (touches.size === 1 && !pinch) {
@@ -65,10 +97,21 @@ function bindGestures(el, set, scene, editor) {
   }
 }
 
-export function Viewport({ params, set, continuous, report, instances, editing, selected, choose, modify }) {
+export function Viewport({
+  params,
+  navigate,
+  axis,
+  continuous,
+  report,
+  instances,
+  editing,
+  selected,
+  choose,
+  modify,
+}) {
   const marker = useRef(),
     editor = useRef()
-  editor.current = { editing, selected, choose, modify, params }
+  editor.current = { editing, selected, choose, modify, params, navigate, axis, marker: marker.current }
   const canvas = useRef(),
     scene = useRef()
   const [error, fail] = useState('')
@@ -80,8 +123,8 @@ export function Viewport({ params, set, continuous, report, instances, editing, 
       fail(e.message)
       return
     }
-    const unbind = bindGestures(el, set, scene, editor)
-    const observer = new ResizeObserver(() => set((p) => ({ ...p })))
+    const unbind = bindGestures(el, scene, editor)
+    const observer = new ResizeObserver(() => scene.current.resize())
     observer.observe(el)
     return () => {
       observer.disconnect()
@@ -96,7 +139,18 @@ export function Viewport({ params, set, continuous, report, instances, editing, 
   return (
     <>
       <canvas ref={canvas} aria-label="江南民居，拖动旋转，双指缩放" />
-      {editing && selected && <i class="anchor" ref={marker} aria-hidden="true" />}
+      {editing && selected && (
+        <i class={'anchor tool-' + axis} ref={marker} aria-hidden="true">
+          {axis === 3 && (
+            <b
+              style={{
+                transform:
+                  'rotate(' + (params.yaw - (instances.find((o) => o.id === selected)?.yaw ?? 0)) + 'rad)',
+              }}
+            />
+          )}
+        </i>
+      )}
       {error && <p role="alert">{error}</p>}
     </>
   )

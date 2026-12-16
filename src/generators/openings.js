@@ -1,6 +1,7 @@
 import { ink, beam, wood } from './palette.js'
-export function openings(use) {
+export function openings(use, { part } = {}) {
   const { box } = use('lattice')
+  if (part === 'window') return lattice(0, 4.24, 1.48, 1.27, 0xffbc58)
   for (const side of [-1, 1]) {
     const x = side * 3
     for (const z of [-1.16, 0.64]) {

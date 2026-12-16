@@ -1,4 +1,3 @@
-import { useState } from 'preact/hooks'
 import { names, newInstance, exportScene } from './sceneData'
 
 const axes = [
@@ -9,8 +8,7 @@ const axes = [
   ['大小', 0.1, 3, 0.05, '倍'],
 ]
 
-export function ScenePanel({ scene, selected, choose, edit, modify, saved, set }) {
-  const [axis, switchAxis] = useState(0)
+export function ScenePanel({ scene, selected, choose, edit, modify, saved, navigate, axis, switchAxis }) {
   const items = scene.instances
   const object = items.find((o) => o.id === selected)
   const [label, min, max, step, unit] = axes[axis]
@@ -28,16 +26,14 @@ export function ScenePanel({ scene, selected, choose, edit, modify, saved, set }
   }
   function add(asset, source) {
     const item = newInstance(items, asset, source)
-    edit((list) => [...list, item])
-    if (asset === 'residence' && items.length) set((p) => ({ ...p, zoom: 0.56 }))
-    choose(item.id)
+    edit((list) => [...list, item], item.id)
+    if (asset === 'residence' && items.length) navigate((p) => ({ ...p, zoom: 0.56 }))
     switchAxis(0)
   }
   function remove() {
     if (!confirm('删除所选实例？')) return
     const next = items.filter((o) => o.id !== selected)
-    edit(() => next)
-    choose(next[0]?.id)
+    edit(() => next, next[0]?.id)
   }
   return (
     <div class="scene">
@@ -106,7 +102,17 @@ export function ScenePanel({ scene, selected, choose, edit, modify, saved, set }
               {unit}
             </output>
           </div>
-          <small>拖物体或红点移位 · 拖空白旋转 · 双指缩放</small>
+          <small>
+            {
+              [
+                '拖物体或红点移位 · 拖空白旋转 · 双指缩放',
+                '拖物体或红点移位 · 拖空白旋转 · 双指缩放',
+                '上下拖动红点调整高度',
+                '沿红环拖动改变朝向',
+                '上下拖动红点调整大小',
+              ][axis]
+            }
+          </small>
         </>
       )}
       <div class="download">

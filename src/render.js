@@ -1,3 +1,5 @@
+import { fit } from './inspect'
+import { environmentDefaults } from './settings'
 import { Camera, Vec3, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
 import { createMeshes } from './sceneMeshes'
 import { materials, materialCount, paintTable } from './materials'
@@ -37,7 +39,8 @@ export function createScene(canvas, report) {
     grain: { value: grain },
     size: { value: [0, 0] },
   }
-  for (const key of ['ink', 'wet', 'paper', 'mode', 'scale', 'haze', 'light']) uniforms[key] = { value: 0 }
+  for (const key of ['ink', 'wet', 'paper', 'mode', 'scale', ...Object.keys(environmentDefaults), 'light'])
+    uniforms[key] = { value: 0 }
   const environment = createEnvironment(gl, uniforms)
   environment.layers.forEach(stats.track)
   const paint = new Mesh(gl, {
@@ -119,17 +122,28 @@ export function createScene(canvas, report) {
       renderer.setSize(w, h)
       target.setSize(canvas.width, canvas.height)
     }
-    const span = Math.min(w / 1.28, h / 1.42) * zoom
+    let targetPoint = [settings.centerX, settings.centerY, settings.centerZ]
+    let span = Math.min(w / 1.28, h / 1.42) * zoom
+    if (settings.inspect) {
+      const geometry = models.root.children[0].geometry
+      if (!geometry.bounds) geometry.computeBoundingBox()
+      targetPoint = geometry.bounds.center
+      span = 10 * fit(geometry.bounds, w, h, settings) * zoom
+    }
     pixelsPerMetre = span / 10
     const x = (w * 5) / span,
       y = (h * 5) / span
     camera.orthographic({ left: -x, right: x, bottom: -y, top: y })
     const r = 23 * Math.cos(tilt)
-    camera.position.set(r * Math.sin(yaw) - 0.93, 3.1 + 23 * Math.sin(tilt), r * Math.cos(yaw))
-    camera.lookAt([-0.93, 3.1, 0])
+    camera.position.set(
+      targetPoint[0] + r * Math.sin(yaw),
+      targetPoint[1] + 23 * Math.sin(tilt),
+      targetPoint[2] + r * Math.cos(yaw),
+    )
+    camera.lookAt(targetPoint)
     for (const k in settings) if (uniforms[k]) uniforms[k].value = settings[k]
     uniforms.size.value = [canvas.width, canvas.height]
-    uniforms.scale.value = span * renderer.dpr
+    uniforms.scale.value = (settings.inspect ? Math.min(span, w, h) : span) * renderer.dpr
     environment.update(settings)
     stats.begin()
     renderer.render({ scene: environment.root, camera, target })
@@ -158,6 +172,9 @@ export function createScene(canvas, report) {
     },
     get pixelsPerMetre() {
       return pixelsPerMetre
+    },
+    resize() {
+      if (settings && !frame) frame = requestAnimationFrame(draw)
     },
     update(next) {
       settings = next

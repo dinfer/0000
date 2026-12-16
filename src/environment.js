@@ -29,7 +29,7 @@ export function createEnvironment(gl, uniforms) {
   }
   for (const r of [16, 13, 10]) {
     layer(
-      new Cylinder(gl, { radiusTop: r, radiusBottom: r, height: 18, radialSegments: 72, openEnded: true }),
+      new Cylinder(gl, { radiusTop: r, radiusBottom: r, height: 28, radialSegments: 72, openEnded: true }),
       layers.length,
     )
   }
@@ -39,8 +39,8 @@ export function createEnvironment(gl, uniforms) {
   return {
     root,
     layers,
-    update({ mode, haze }) {
-      for (const mesh of layers) mesh.visible = mesh === ground || (mode === 3 && haze > 0)
+    update({ mode, haze, inspect }) {
+      for (const mesh of layers) mesh.visible = !inspect && (mesh === ground || (mode === 3 && haze > 0))
     },
     dispose() {
       for (const mesh of layers) {
