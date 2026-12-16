@@ -1,6 +1,5 @@
-import { Camera, Geometry, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
-import { createAssetCache, instances } from './assets'
-import { batch } from './batch'
+import { Camera, Vec3, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
+import { createMeshes } from './sceneMeshes'
 import { materials, materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
 
@@ -8,7 +7,6 @@ import { createEnvironment } from './environment'
 import { frameStats } from './stats'
 
 export function createScene(canvas, report) {
-  const resolve = createAssetCache()
   const stats = frameStats(report)
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false })
   if (!context) throw Error('当前设备未启用 WebGL2')
@@ -33,7 +31,7 @@ export function createScene(canvas, report) {
   })
   const uniforms = {
     paints: { value: paintTable() },
-    treeBase: { value: instances.find((o) => o.asset === 'bareTree').position },
+    treeBase: { value: [0, 0, 0] },
     strokes: { value: target.textures[1] },
     scene: { value: target.texture },
     grain: { value: grain },
@@ -60,13 +58,14 @@ export function createScene(canvas, report) {
     uniforms,
     cullFace: null,
     vertex: `#version 300 es
-    uniform mat4 modelViewMatrix,projectionMatrix;
+    uniform mat4 modelViewMatrix,projectionMatrix,modelMatrix,viewMatrix;
+    uniform mat3 normalMatrix;
     in vec3 position,normal;
     in vec4 pigment;
     flat out int material;
     out vec3 p,N,color;
     void main(){
-      p=position; N=normal; color=pigment.rgb; material=int(round(pigment.a*255.));
+      p=(modelMatrix*vec4(position,1.)).xyz; N=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragment: `#version 300 es
@@ -76,7 +75,7 @@ export function createScene(canvas, report) {
     in vec3 p,N,color;
     flat in int material;
     uniform vec3 paints[${materialCount}];
-    uniform mat4 modelViewMatrix;
+    uniform mat4 viewMatrix;
     layout(location=0) out vec4 frag;
     layout(location=1) out vec4 brush;
     float noise(vec2 uv){return texture(grain,uv/256.).r-.5;}
@@ -97,28 +96,18 @@ export function createScene(canvas, report) {
         c+=vec3(1.,.45,.094)*light*warmth*.54;
       }
       vec3 v=vec3(noise(uv*14.),noise(uv*17.+24.),noise(uv*12.-52.));
-      vec2 shift=(mat3(modelViewMatrix)*v).xy;
+      vec2 shift=(mat3(viewMatrix)*v).xy;
       brush=vec4(.5+shift*.7,.5+.61*v.x+f,float(material)/255.);
       frag=vec4(c,1.);
     }`,
   })
-  let model, previous, frame, settings, appliedMaterials
+  const models = createMeshes(gl, program, stats)
+  let frame, settings, appliedMaterials, pixelsPerMetre
   function draw(now) {
     frame = 0
-    const { yaw, tilt, zoom, lift, pitch, tiles } = settings
-    const key = [lift, pitch, tiles].join()
-    if (key !== previous) {
-      model?.geometry.remove()
-      const parts = resolve(instances, { residence: { lift, pitch, tiles } })
-      const { position, normal, pigment } = batch(parts)
-      const geometry = new Geometry(gl, {
-        position: { size: 3, data: position },
-        normal: { size: 3, data: normal },
-        pigment: { size: 4, type: gl.UNSIGNED_BYTE, normalized: true, data: pigment },
-      })
-      model = stats.track(new Mesh(gl, { geometry, program }))
-      previous = key
-    }
+    const { yaw, tilt, zoom, instances } = settings
+    models.update(settings)
+    uniforms.treeBase.value = instances.find((o) => o.asset === 'bareTree')?.position ?? [100, 0, 100]
     if (settings.materials !== appliedMaterials) {
       appliedMaterials = settings.materials
       uniforms.paints.value = paintTable(appliedMaterials)
@@ -131,6 +120,7 @@ export function createScene(canvas, report) {
       target.setSize(canvas.width, canvas.height)
     }
     const span = Math.min(w / 1.28, h / 1.42) * zoom
+    pixelsPerMetre = span / 10
     const x = (w * 5) / span,
       y = (h * 5) / span
     camera.orthographic({ left: -x, right: x, bottom: -y, top: y })
@@ -143,19 +133,39 @@ export function createScene(canvas, report) {
     environment.update(settings)
     stats.begin()
     renderer.render({ scene: environment.root, camera, target })
-    renderer.render({ scene: model, camera, target, clear: false })
+    renderer.render({ scene: models.root, camera, target, clear: false })
     renderer.render({ scene: paint })
+    if (settings.marker) {
+      const selected = instances.find((o) => o.id === settings.selected)
+      if (selected) {
+        const point = new Vec3(...selected.position)
+        camera.project(point)
+        const rect = canvas.getBoundingClientRect()
+        settings.marker.style.left = rect.left + ((point.x + 1) * w) / 2 + 'px'
+        settings.marker.style.top = rect.top + ((1 - point.y) * h) / 2 + 'px'
+      }
+    }
     stats.end(now, settings.continuous)
     if (settings.continuous) frame = requestAnimationFrame(draw)
   }
   return {
+    pick(x, y) {
+      const rect = canvas.getBoundingClientRect()
+      return models.pick(camera, [
+        (2 * (x - rect.left)) / rect.width - 1,
+        1 - (2 * (y - rect.top)) / rect.height,
+      ])
+    },
+    get pixelsPerMetre() {
+      return pixelsPerMetre
+    },
     update(next) {
       settings = next
       if (!frame) frame = requestAnimationFrame(draw)
     },
     dispose() {
       cancelAnimationFrame(frame)
-      model?.geometry.remove()
+      models.dispose()
       environment.dispose()
       paint.geometry.remove()
       program.remove()

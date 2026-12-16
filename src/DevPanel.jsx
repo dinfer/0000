@@ -1,3 +1,4 @@
+import { ScenePanel } from './ScenePanel'
 import { materials } from './materials'
 import { useState } from 'preact/hooks'
 import { shapeControls, cameraControls, inkControls, defaults, view } from './settings'
@@ -91,8 +92,7 @@ function Performance({ metrics, continuous, run, pinned, pin }) {
   )
 }
 
-export function DevPanel({ open, params, set, ...perf }) {
-  const [tab, select] = useState('视图')
+export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
   if (!open) return null
   const update = (patch) => set((p) => ({ ...p, ...patch }))
   function adjust(key, value) {
@@ -102,13 +102,14 @@ export function DevPanel({ open, params, set, ...perf }) {
   return (
     <aside id="tools" aria-label="开发工具">
       <nav>
-        {['视图', '形制', '笔墨', '材质', '性能'].map((name) => (
+        {['视图', '场景', '形制', '笔墨', '材质', '性能'].map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}>
             {name}
           </button>
         ))}
       </nav>
-      <section>
+      <section key={tab}>
+        {tab === '场景' && <ScenePanel {...editor} set={set} />}
         {tab === '视图' && (
           <>
             <div class="modes">

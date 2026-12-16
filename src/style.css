@@ -206,3 +206,108 @@ p[role='alert'] {
 nav button {
   padding: 0 2px;
 }
+.anchor {
+  position: fixed;
+  pointer-events: none;
+  width: 17px;
+  height: 17px;
+  background: #ae432d;
+  border: 3px solid #fffbed;
+  box-shadow:
+    0 0 0 1px #ad432d,
+    0 0 0 8px #ac422d32;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+.scene {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.toolbar,
+.axes,
+.adjust,
+.download {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+}
+.scene select {
+  background: #eeeae0;
+  color: inherit;
+  border: 0;
+  border-radius: 8px;
+  font-size: 16px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 4px;
+}
+.toolbar select:first-child {
+  flex: 1;
+}
+.toolbar select {
+  max-width: 36%;
+}
+.toolbar button {
+  padding: 0 5px;
+}
+.remove {
+  color: #ac432d;
+}
+.scene button:disabled {
+  opacity: 0.4;
+}
+.axes button {
+  flex: 1;
+  padding: 0;
+}
+.axes button[aria-pressed='true'] {
+  background: #e7eae2;
+  font-weight: bold;
+}
+.adjust button {
+  width: 38px;
+  background: #3644340c;
+  font-size: 18px;
+}
+.adjust output {
+  width: 70px;
+  white-space: nowrap;
+}
+.download button {
+  background: #293f3b;
+  color: #fff9ed;
+  padding: 0 14px;
+}
+.download {
+  border-top: 1px solid #293a311a;
+  padding-top: 6px;
+}
+
+@media (max-width: 355px) {
+  .toolbar {
+    gap: 2px;
+  }
+  .toolbar button {
+    padding: 0 3px;
+  }
+  .toolbar select {
+    font-size: 14px;
+    padding: 0;
+  }
+  .scene small {
+    font-size: 11px;
+  }
+}
+@media (max-height: 680px) {
+  main:has(.scene) {
+    --panel: 265px;
+  }
+  section:has(.scene) {
+    padding: 5px 6px;
+  }
+  .scene {
+    gap: 3px;
+  }
+}

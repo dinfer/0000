@@ -2,32 +2,35 @@ import { render } from 'preact'
 import { useState, useEffect } from 'preact/hooks'
 import { Viewport } from './Viewport'
 import { DevPanel, Metrics } from './DevPanel'
-import { defaults } from './settings'
+import { loadScene, saveScene } from './sceneData'
 import './style.css'
 
 function App() {
-  const [params, set] = useState(() => {
-    try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem('moju-v1')) }
-    } catch {
-      return defaults
-    }
-  })
+  const [scene, change] = useState(loadScene)
+  const { params, instances } = scene
+  const set = (next) => change((s) => ({ ...s, params: typeof next === 'function' ? next(s.params) : next }))
+  const [selected, choose] = useState(instances[0]?.id)
+  const [tab, select] = useState('视图')
+  const [saved, status] = useState(false)
+  const edit = (fn) => change((s) => ({ ...s, instances: fn(s.instances) }))
+  const modify = (id, fn) => edit((items) => items.map((o) => (o.id === id ? fn(o) : o)))
+  const editor = { scene, selected, choose, edit, modify, saved }
   const [open, toggle] = useState(false)
   const [continuous, run] = useState(false)
   const [pinned, pin] = useState(false)
   const [metrics, report] = useState(null)
+  const editing = open && tab === '场景'
   useEffect(() => {
-    const timer = setTimeout(() => {
-      try {
-        localStorage.setItem('moju-v1', JSON.stringify(params))
-      } catch {}
-    }, 250)
-    return () => clearTimeout(timer)
-  }, [params])
+    try {
+      saveScene(scene)
+      status(true)
+    } catch {
+      status(false)
+    }
+  }, [scene])
   return (
     <main class={open ? 'editing' : ''}>
-      <Viewport {...{ params, set, continuous, report }} />
+      <Viewport {...{ params, set, continuous, report, instances, editing, selected, choose, modify }} />
       <header>
         {(pinned || continuous) && <Metrics {...{ metrics, continuous }} />}
         <button class="dev" aria-expanded={open} aria-controls="tools" onClick={() => toggle(!open)}>
@@ -51,7 +54,7 @@ function App() {
           Dev
         </button>
       </header>
-      <DevPanel {...{ open, params, set, metrics, continuous, run, pinned, pin }} />
+      <DevPanel {...{ open, tab, select, editor, params, set, metrics, continuous, run, pinned, pin }} />
     </main>
   )
 }

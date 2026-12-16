@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "params": {},
+  "instances": [
+    {
+      "id": "house-1",
+      "asset": "residence",
+      "position": [0, 0, 0]
+    },
+    {
+      "id": "tree-1",
+      "asset": "bareTree",
+      "position": [-3.72, 0, 2.25]
+    },
+    {
+      "id": "grass-0",
+      "asset": "tuft",
+      "position": [-3.4, 0, 2.65],
+      "scale": [1.08, 1.08, 1]
+    },
+    {
+      "id": "grass-1",
+      "asset": "tuft",
+      "position": [-3, 0, 2.63],
+      "scale": [0.72, 0.72, 1]
+    },
+    {
+      "id": "grass-2",
+      "asset": "tuft",
+      "position": [2.65, 0, 2.64],
+      "scale": [0.84, 0.84, 1]
+    },
+    {
+      "id": "grass-3",
+      "asset": "tuft",
+      "position": [3.14, 0, 2.61],
+      "scale": [1.22, 1.22, 1]
+    },
+    {
+      "id": "grass-4",
+      "asset": "tuft",
+      "position": [3.59, 0, 1.82],
+      "scale": [0.88, 0.88, 1]
+    },
+    {
+      "id": "grass-5",
+      "asset": "tuft",
+      "position": [3.56, 0, -1.64],
+      "scale": [1.1, 1.1, 1]
+    },
+    {
+      "id": "grass-6",
+      "asset": "tuft",
+      "position": [-1.54, 0, 2.74],
+      "scale": [0.54, 0.54, 1]
+    }
+  ]
+}

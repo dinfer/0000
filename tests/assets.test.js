@@ -1,8 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { createAssetCache, instances } from '../src/assets.js'
+import { createAssetCache } from '../src/assets.js'
 import { batch } from '../src/batch.js'
 import { materials, paintTable } from '../src/materials.js'
+
+// Keep the regression fixture independent of the editable composition.
+const instances = ['residence', 'bareTree', ...Array(7).fill('tuft')].map((asset) => ({
+  asset,
+  position: [0, 0, 0],
+}))
 
 test('roof adjustments regenerate only the house, grass shares one prototype', () => {
   const resolve = createAssetCache()
