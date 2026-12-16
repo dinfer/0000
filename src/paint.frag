@@ -15,6 +15,9 @@ void main(){
   // Fetch the exact material id without interpolating across silhouettes.
   vec4 brush=texelFetch(strokes,ivec2(gl_FragCoord.xy),0);
   int id=int(round(brush.a*255.));
+  // The upper bit of the material byte marks visible selected fragments.
+  bool selected=id>=128;
+  id=id & 127;
   vec3 paint=paints[id];
   float amount=wet*paint.x;
   float mask=float(id!=0);
@@ -43,6 +46,12 @@ void main(){
   if(mode==1. || painted){
     float line=clamp(edge*(mode==1.?2.:1.)*ink*paint.y*(1.+dust*1.8),0.,1.);
     col=mix(col,vec3(.064,.092,.097),line*.88);
+  }
+  if(selected){
+    vec2 stepUV=px*max(2.,scale*.004);
+    float border=min(min(texture(strokes,uv+vec2(stepUV.x,0.)).a,texture(strokes,uv-vec2(stepUV.x,0.)).a),
+                     min(texture(strokes,uv+vec2(0.,stepUV.y)).a,texture(strokes,uv-vec2(0.,stepUV.y)).a));
+    col=mix(col,vec3(1.,.59,.09),border < .5 ? .94 : .1);
   }
   frag=vec4(col,1.);
 }

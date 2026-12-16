@@ -21,7 +21,7 @@ export function createMeshes(gl, program, stats) {
     for (const g of geometries.values()) g.remove()
     geometries.clear()
   }
-  function update({ instances, editing, lift, pitch, tiles, inspect }) {
+  function update({ instances, editing, lift, pitch, tiles, inspect, selected }) {
     if (!instances.length) {
       clear()
       lastItems = instances
@@ -40,12 +40,16 @@ export function createMeshes(gl, program, stats) {
         if (!geometries.has(part.geometry)) geometries.set(part.geometry, geometry(part.geometry))
         const mesh = stats.track(new Mesh(gl, { geometry: geometries.get(part.geometry), program }))
         mesh.instanceId = part.instance?.id
+        mesh.onBeforeRender(() => {
+          program.uniforms.selectedMesh.value = mesh.highlight ? 1 : 0
+        })
         mesh.setParent(root)
       }
       lastKey = key
     }
     if (editing) {
       root.children.forEach((mesh, i) => {
+        mesh.highlight = mesh.instanceId === selected
         applyTRS(mesh, instances[i])
       })
     }

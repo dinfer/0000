@@ -1,3 +1,4 @@
+import { dragHandle } from './gizmoMath'
 import { groundDelta } from './sceneData'
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { createScene } from './render'
@@ -5,7 +6,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
 function bindGestures(el, scene, editor) {
   const set = (fn) => editor.current.navigate(fn)
-  let handle, center, blank
+  let blank
   let drag,
     pinch = false
   const touches = new Map()
@@ -19,25 +20,20 @@ function bindGestures(el, scene, editor) {
     pinch = touches.size > 1
     blank = null
     drag = null
-    handle = 'position'
-    const { editing, choose, selected, marker } = editor.current
+    const { editing, choose, selected, instances } = editor.current
     if (editing && !pinch) {
-      const rect = marker?.getBoundingClientRect()
-      center = rect && [rect.left + rect.width / 2, rect.top + rect.height / 2]
-      const distance = center ? Math.hypot(e.clientX - center[0], e.clientY - center[1]) : Infinity
-      const onMarker =
-        distance <
-        (editor.current.axis === 'rotation'
-          ? 55
-          : ['height', 'scale'].includes(editor.current.axis)
-            ? 49
-            : 22)
-      if (onMarker && (editor.current.axis !== 'rotation' || distance > 16)) handle = editor.current.axis
-      const id = onMarker ? selected : scene.current.pick(e.clientX, e.clientY)
+      const rect = el.getBoundingClientRect()
+      const hit = scene.current.handle(e.clientX, e.clientY)
+      const id = hit ? selected : scene.current.pick(e.clientX, e.clientY)
       if (!id) blank = e
-      if (id) {
+      else {
         choose(id)
-        drag = id
+        drag = {
+          item: instances.find((o) => o.id === id),
+          hit: hit ?? { mode: 'position', index: -1 },
+          start: e,
+          rect,
+        }
       }
     }
   }
@@ -71,34 +67,11 @@ function bindGestures(el, scene, editor) {
       }))
     } else if (touches.size === 1 && !pinch && drag && editor.current.editing) {
       const { modify, params } = editor.current
-      const [dx, dz] = groundDelta(
-        e.clientX - old.clientX,
-        e.clientY - old.clientY,
-        scene.current.pixelsPerMetre,
-        params,
-      )
-      const up = old.clientY - e.clientY
-      const angle = (pt) => Math.atan2(pt.clientY - center[1], pt.clientX - center[0])
-      const turn = handle === 'rotation' ? angle(e) - angle(old) : 0
-      const axis = handle
-      modify(drag, (o) => {
-        if (axis === 'rotation') {
-          const a = (o.rotation?.[1] ?? 0) - turn
-          return {
-            ...o,
-            rotation: [o.rotation?.[0] ?? 0, Math.atan2(Math.sin(a), Math.cos(a)), o.rotation?.[2] ?? 0],
-          }
-        }
-        if (axis === 'scale') {
-          const scale = o.scale ?? [1, 1, 1]
-          const ratio = clamp(Math.exp(up / 120), 0.1 / Math.min(...scale), 3 / Math.max(...scale))
-          return { ...o, scale: scale.map((v) => v * ratio) }
-        }
-        const [x, y, z] = o.position
-        if (axis === 'height')
-          return { ...o, position: [x, clamp(y + up / scene.current.pixelsPerMetre, -20, 20), z] }
-        return { ...o, position: [clamp(x + dx, -20, 20), y, clamp(z + dz, -20, 20)] }
-      })
+      const { item, hit, start, rect } = drag
+      const delta = [e.clientX - start.clientX, e.clientY - start.clientY]
+      const ground = groundDelta(...delta, scene.current.pixelsPerMetre, params)
+      const current = [e.clientX - rect.left, e.clientY - rect.top]
+      modify(item.id, () => dragHandle(item, hit, delta, current, ground))
     } else if (touches.size === 1 && !pinch) {
       set((p) => ({
         ...p,
@@ -127,9 +100,8 @@ export function Viewport({
   choose,
   modify,
 }) {
-  const marker = useRef(),
-    editor = useRef()
-  editor.current = { editing, selected, choose, modify, params, navigate, axis, marker: marker.current }
+  const editor = useRef()
+  editor.current = { editing, selected, choose, modify, params, navigate, axis, instances }
   const canvas = useRef(),
     scene = useRef()
   const [error, fail] = useState('')
@@ -151,26 +123,11 @@ export function Viewport({
     }
   }, [])
   useEffect(() => {
-    editor.current.marker = marker.current
-    scene.current?.update({ ...params, continuous, instances, editing, selected, marker: marker.current })
-  }, [params, continuous, instances, editing, selected])
+    scene.current?.update({ ...params, continuous, instances, editing, selected, axis })
+  }, [params, continuous, instances, editing, selected, axis])
   return (
     <>
       <canvas ref={canvas} aria-label="江南民居，拖动旋转，双指缩放" />
-      {editing && selected && (
-        <i class={'anchor tool-' + axis} ref={marker} aria-hidden="true">
-          {axis === 'rotation' && (
-            <b
-              style={{
-                transform:
-                  'rotate(' +
-                  (params.yaw - (instances.find((o) => o.id === selected)?.rotation?.[1] ?? 0)) +
-                  'rad)',
-              }}
-            />
-          )}
-        </i>
-      )}
       {error && <p role="alert">{error}</p>}
     </>
   )

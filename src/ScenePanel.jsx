@@ -1,53 +1,8 @@
 import { names, exportScene } from './sceneData'
 import { Choices, Sliders } from './Controls'
-import { transforms, vectorOf, changeAxis, properties } from './inspector'
+import { transforms, properties } from './inspector'
 
-function TransformFields({ object, field, modify }) {
-  const {
-    name,
-    unit,
-    range: [min, max, step],
-  } = transforms[field]
-  const values = vectorOf(object, field)
-  return (
-    <>
-      {values.map((value, i) => {
-        const label = 'XYZ'[i]
-        const adjust = (v) =>
-          modify(object.id, (o) => changeAxis(o, field, i, Math.max(min, Math.min(max, +v.toFixed(4)))))
-        return (
-          <div class="adjust" key={field + i}>
-            <b>{label}</b>
-            <button aria-label={'减小' + name + label} onClick={() => adjust(value - step)}>
-              −
-            </button>
-            <input
-              type="range"
-              aria-label={name + label}
-              {...{ min, max, step, value }}
-              onInput={(e) => adjust(+e.currentTarget.value)}
-            />
-            <button aria-label={'增大' + name + label} onClick={() => adjust(value + step)}>
-              ＋
-            </button>
-            <output>
-              {value.toFixed(field === 'rotation' ? 0 : 2)}
-              {unit}
-            </output>
-          </div>
-        )
-      })}
-      {field === 'position' ? (
-        <div class="hint">
-          <small>拖物体沿地面移动 · 点空白取消</small>
-        </div>
-      ) : (
-        <small>{field === 'rotation' ? '拖红环绕 Y 轴旋转' : '上下拖红点等比缩放'}</small>
-      )}
-    </>
-  )
-}
-
+import { TransformFields } from './TransformFields'
 function Parameters({ object, modify, scene, set }) {
   const { shared, items, defaults } = properties(object.asset)
   if (!items.length) return <p>此对象仅支持变换</p>
@@ -72,7 +27,7 @@ export function ScenePanel(props) {
   const { scene, selected, choose, edit, saved, axis, switchAxis, browse, add } = props
   const items = scene.instances
   const object = items.find((o) => o.id === selected)
-  const field = axis === 'height' ? 'position' : axis
+  const field = axis
   function remove() {
     if (!confirm('删除所选实例？')) return
     const next = items.filter((o) => o.id !== selected)
@@ -118,14 +73,6 @@ export function ScenePanel(props) {
         <p>{items.length ? '点选画面中的物体，或从列表选择实例。' : '场景为空，请从资产中添加对象。'}</p>
       )}
       <div class="download">
-        {object && field === 'position' && (
-          <button
-            aria-pressed={axis === 'height'}
-            onClick={() => switchAxis(axis === 'height' ? 'position' : 'height')}
-          >
-            {axis === 'height' ? '红点升降' : '红点平移'}
-          </button>
-        )}
         <small>{saved ? '已保存到本机' : '本机未保存，请导出'}</small>
         <button onClick={() => exportScene(scene)}>导出 JSON</button>
       </div>

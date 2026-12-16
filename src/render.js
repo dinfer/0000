@@ -1,6 +1,7 @@
+import { createGizmo } from './gizmo'
 import { fit } from './inspect'
 import { environmentDefaults } from './settings'
-import { Camera, Vec3, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
+import { Camera, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
 import { createMeshes } from './sceneMeshes'
 import { materials, materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
@@ -32,6 +33,7 @@ export function createScene(canvas, report) {
     minFilter: gl.LINEAR,
   })
   const uniforms = {
+    selectedMesh: { value: 0 },
     paints: { value: paintTable() },
     treeBase: { value: [0, 0, 0] },
     strokes: { value: target.textures[1] },
@@ -74,7 +76,7 @@ export function createScene(canvas, report) {
     fragment: `#version 300 es
     precision highp float;
     uniform sampler2D grain;
-    uniform float mode,light;
+    uniform float mode,light,selectedMesh;
     in vec3 p,N,color;
     flat in int material;
     uniform vec3 paints[${materialCount}];
@@ -100,11 +102,12 @@ export function createScene(canvas, report) {
       }
       vec3 v=vec3(noise(uv*14.),noise(uv*17.+24.),noise(uv*12.-52.));
       vec2 shift=(mat3(viewMatrix)*v).xy;
-      brush=vec4(.5+shift*.7,.5+.61*v.x+f,float(material)/255.);
+      brush=vec4(.5+shift*.7,.5+.61*v.x+f,(float(material)+selectedMesh*128.)/255.);
       frag=vec4(c,1.);
     }`,
   })
   const models = createMeshes(gl, program, stats)
+  let gizmo
   let frame, settings, appliedMaterials, pixelsPerMetre
   function draw(now) {
     frame = 0
@@ -149,20 +152,17 @@ export function createScene(canvas, report) {
     renderer.render({ scene: environment.root, camera, target })
     renderer.render({ scene: models.root, camera, target, clear: false })
     renderer.render({ scene: paint })
-    if (settings.marker) {
-      const selected = instances.find((o) => o.id === settings.selected)
-      if (selected) {
-        const point = new Vec3(...selected.position)
-        camera.project(point)
-        const rect = canvas.getBoundingClientRect()
-        settings.marker.style.left = rect.left + ((point.x + 1) * w) / 2 + 'px'
-        settings.marker.style.top = rect.top + ((1 - point.y) * h) / 2 + 'px'
-      }
-    }
+    const selected = settings.editing && instances.find((o) => o.id === settings.selected)
+    if (selected) gizmo ??= createGizmo(gl, stats)
+    gizmo?.draw(renderer, camera, selected, settings.axis, pixelsPerMetre)
     stats.end(now, settings.continuous)
     if (settings.continuous) frame = requestAnimationFrame(draw)
   }
   return {
+    handle(x, y) {
+      const rect = canvas.getBoundingClientRect()
+      return gizmo?.hit([x - rect.left, y - rect.top])
+    },
     pick(x, y) {
       const rect = canvas.getBoundingClientRect()
       return models.pick(camera, [
@@ -182,6 +182,7 @@ export function createScene(canvas, report) {
     },
     dispose() {
       cancelAnimationFrame(frame)
+      gizmo?.dispose()
       models.dispose()
       environment.dispose()
       paint.geometry.remove()

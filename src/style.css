@@ -206,19 +206,6 @@ p[role='alert'] {
 nav button {
   padding: 0 2px;
 }
-.anchor {
-  position: fixed;
-  pointer-events: none;
-  width: 17px;
-  height: 17px;
-  background: #ae432d;
-  border: 3px solid #fffbed;
-  box-shadow:
-    0 0 0 1px #ad432d,
-    0 0 0 8px #ac422d32;
-  border-radius: 50%;
-  transform: translate(-50%, -50%);
-}
 .scene {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -226,7 +213,6 @@ nav button {
 }
 .toolbar,
 .axes,
-.adjust,
 .download {
   display: flex;
   align-items: center;
@@ -265,15 +251,6 @@ nav button {
 .axes button[aria-pressed='true'] {
   background: #e7eae2;
   font-weight: bold;
-}
-.adjust button {
-  width: 38px;
-  background: #3644340c;
-  font-size: 18px;
-}
-.adjust output {
-  width: 70px;
-  white-space: nowrap;
 }
 .download button {
   background: #293f3b;
@@ -361,40 +338,6 @@ nav button {
 nav {
   gap: 2px;
 }
-.anchor.tool-rotation b {
-  position: absolute;
-  inset: -36px;
-  border-radius: 50%;
-  border: 2px solid #b23f2a;
-  box-shadow: 0 0 0 1px #fff9e8;
-}
-.anchor.tool-rotation b:after {
-  content: '';
-  position: absolute;
-  width: 14px;
-  height: 14px;
-  top: -9px;
-  left: calc(50% - 7px);
-  background: #af432f;
-  border-radius: 50%;
-  box-shadow: 0 0 0 2px #fff9e8;
-}
-.anchor.tool-height:after,
-.anchor.tool-scale:after {
-  content: '↕';
-  position: absolute;
-  left: 50%;
-  bottom: 18px;
-  transform: translateX(-50%);
-  font: 22px sans-serif;
-  background: #a34530;
-  border-radius: 13px;
-  padding: 3px 6px;
-  color: white;
-}
-.anchor.tool-scale:after {
-  content: '⤢';
-}
 .sky button:last-child {
   color: #a34530;
 }
@@ -435,8 +378,7 @@ nav {
   border-radius: 9px;
 }
 .asset-row,
-.previewing,
-.hint {
+.previewing {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -455,71 +397,131 @@ nav {
 .asset-row small {
   display: block;
 }
-.asset-row button:last-child,
-.download button[aria-pressed] {
+.asset-row button:last-child {
   background: #e7eae2;
 }
 .asset-row button[aria-pressed='true'],
-.download button[aria-pressed='true'],
 .previewing button {
   color: #a34530;
-}
-.download button[aria-pressed] {
-  font-size: 12px;
-  min-height: 30px;
-}
-.adjust b {
-  width: 14px;
-  font: bold 14px monospace;
-}
-.scene .adjust button {
-  min-height: 34px;
-  width: 34px;
-}
-.scene output {
-  width: 58px;
-}
-.scene .adjust input {
-  margin: 0;
-}
-.scene .download {
-  padding-top: 3px;
 }
 .library .axes {
   margin: 4px 0;
 }
+nav {
+  flex: none;
+}
+section {
+  min-height: 0;
+}
+.vector {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.number-field {
+  background: #edece2;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.scrub {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: ew-resize;
+  font-size: 12px;
+}
+.scrub span {
+  opacity: 0.65;
+  margin-left: 6px;
+}
+.scrub b {
+  font-size: 15px;
+}
+.number-field:nth-child(1) b {
+  color: #b53925;
+}
+.number-field:nth-child(2) b {
+  color: #15794b;
+}
+.number-field:nth-child(3) b {
+  color: #2367b7;
+}
+.number-row {
+  display: flex;
+  align-items: center;
+  background: #fffef8;
+  border: 1px solid #293a3126;
+  border-radius: 9px;
+}
+.number-row input {
+  width: 0;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  padding: 0;
+  border: 0;
+  height: 36px;
+  background: none;
+  font-size: 16px;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.number-row button {
+  font-size: 18px;
+  width: 26px;
+  padding: 0;
+  min-height: 36px;
+}
+.number-row button:active,
+.scrub:active {
+  background: #d5dcd0;
+}
+.number-row:focus-within {
+  outline: 1px solid #376f5f;
+}
 @media (max-height: 740px) {
+  aside {
+    padding: 5px 8px;
+  }
+  nav button,
   .scene button,
-  .scene select,
-  .scene .adjust button {
+  .scene select {
     min-height: 32px;
     height: 32px;
   }
-
-  aside:has(.scene) {
-    padding: 5px 8px;
-  }
-  aside:has(.scene) nav button {
-    min-height: 32px;
-  }
-  section:has(.scene) {
+  section {
     margin-top: 3px;
     padding: 2px 4px;
   }
   .scene {
-    gap: 2px;
-  }
-  .scene .hint {
-    display: none;
-  }
-  .scene .download button {
-    padding: 0 6px;
+    gap: 3px;
   }
   .scene .download {
     padding-top: 2px;
   }
+  .number-row input {
+    height: 32px;
+  }
 }
-.download button[aria-pressed] {
-  padding: 0 7px;
-  color: #273d38;
+@media (max-width: 355px) {
+  .vector {
+    gap: 3px;
+  }
+  .number-row button {
+    width: 21px;
+  }
+  .number-row input {
+    font-size: 14px;
+  }
+}
+.number-row input.long:not(:focus) {
+  font-size: 12px;
+}
+.number-row input:focus {
+  font-size: 16px;
+}
+.number-row:has(input.long:focus) button {
+  display: none;
 }

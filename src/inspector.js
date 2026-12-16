@@ -24,9 +24,9 @@ export function properties(asset) {
 }
 
 export const transforms = {
-  position: { name: '位置', unit: 'm', range: [-20, 20, 0.05], initial: 0 },
-  rotation: { name: '旋转', unit: '°', range: [-180, 180, 1], initial: 0 },
-  scale: { name: '缩放', unit: '×', range: [0.1, 3, 0.01], initial: 1 },
+  position: { name: '位置', unit: 'm', step: 0.05, initial: 0 },
+  rotation: { name: '旋转', unit: '°', step: 1, initial: 0 },
+  scale: { name: '缩放', unit: '×', step: 0.01, initial: 1 },
 }
 export function vectorOf(item, key) {
   const vector = item[key] ?? Array(3).fill(transforms[key].initial)
