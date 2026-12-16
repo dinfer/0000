@@ -13,23 +13,30 @@ export function foundation(use) {
   box(0x555950, 0, 0.68, 0, 6.96, 0.12, 5)
 }
 export function walls(use, { pitch, lift }) {
-  const { face, box } = use('plaster')
+  const { face } = use('plaster')
   const { stroke } = use('tile')
-  box(plaster, 0, 3.01, -0.25, 6, 4.57, 3.5)
+  // Continue each gable strip to the foundation to avoid a T-junction at the eave.
+  const eave = 5.295,
+    base = 0.725
   for (const side of [-1, 1]) {
+    const z = -0.25 + side * 1.75
     const x = 3 * side
+    face(plaster, [-x, base, z], [x, base, z], [x, eave, z], [-x, eave, z])
+    // Align the ninth subdivision with the front/back wall under the overhang.
+    const tAt = (j) => (j === 9 ? 1.75 / 2.43 : j / 12)
     for (let j = 0; j < 12; j++) {
       const point = (t) => [
         x,
         5.3 + pitch * (1 - t) * (1 - 0.53 * t) + lift * (0.18 + 0.82 * t * t) * 0.32,
         -0.25 + 2.43 * t,
       ]
-      const a = point(j / 12),
-        b = point((j + 1) / 12)
+      const a = point(tAt(j)),
+        b = point(tAt(j + 1))
       for (const v of [1, -1]) {
         const at = ([x, y, z]) => [x, y, -0.25 + v * (z + 0.25)]
         // Mirroring a half-gable reverses its winding. Keep both halves facing out.
-        const quad = [at(a), at(b), at([x, 5.1, b[2]]), at([x, 5.1, a[2]])]
+        const bottom = j < 9 ? base : eave
+        const quad = [at(a), at(b), at([x, bottom, b[2]]), at([x, bottom, a[2]])]
         face(plaster, ...(side === v ? quad : quad.reverse()))
         stroke(ink, at(a), at(b), 0.055)
       }

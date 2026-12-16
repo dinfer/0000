@@ -8,6 +8,8 @@ export function roofs(use, { lift, pitch, tiles }) {
       z0 + (z1 - z0) * t,
     ]
     const rows = main ? 12 : 7
+    // Fixed irregular pigment variations, independent of camera and generation order.
+    const tone = (i, j) => Math.sin(37 * i + 71 * j + 13 * i * j + z1)
     for (let i = 0; i < tiles; i++) {
       const u = (2 * i) / tiles - 1,
         v = (2 * (i + 1)) / tiles - 1
@@ -18,8 +20,8 @@ export function roofs(use, { lift, pitch, tiles }) {
           b = at(v, t),
           c = at(v, k),
           d = at(u, k)
-        face((i + j) % 5 === 1 ? 0x525b59 : slate, a, b, c, d)
-        if ((i + j) % 3 !== 0)
+        face(tone(i, j) > 0.8 ? 0x525b59 : slate, a, b, c, d)
+        if ((i + j + Math.floor(2 * tone(i, -1))) % 3 !== 0)
           face(
             ink,
             d,
@@ -27,14 +29,14 @@ export function roofs(use, { lift, pitch, tiles }) {
             at(v, k - 0.018).map((x, i) => (i === 1 ? x + 0.009 : x)),
             at(u, k - 0.018).map((x, i) => (i === 1 ? x + 0.009 : x)),
           )
-        stroke(i % 4 === 0 ? 0x909997 : 0x697679, a, d, 0.043, 0.049, 4)
+        stroke(tone(i, -2) > 0.7 ? 0x909997 : 0x697679, a, d, 0.043, 0.049, 4)
       }
       const a = at(u, 1),
         b = at(v, 1)
       const down = ([x, y, z]) => [x, y - 0.13, z]
       face(ink, a, b, down(b), down(a))
       stroke(ink, a, b, 0.052)
-      stroke(beam, down(a), at(u, 0.72), 0.047)
+      stroke(beam, down(a), down(at(u, 0.72)), 0.047)
     }
     for (const side of [-1, 1]) {
       for (let j = 0; j < rows; j++) stroke(ink, at(side, j / rows), at(side, (j + 1) / rows), 0.085)

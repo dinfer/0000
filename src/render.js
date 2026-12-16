@@ -1,7 +1,7 @@
 import { Camera, Geometry, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
 import { createAssetCache, instances } from './assets'
 import { batch } from './batch'
-import { materialCount, paintTable } from './materials'
+import { materials, materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
 
 import { createEnvironment } from './environment'
@@ -81,7 +81,8 @@ export function createScene(canvas, report) {
     layout(location=1) out vec4 brush;
     float noise(vec2 uv){return texture(grain,uv/256.).r-.5;}
     void main(){
-      vec2 uv=p.xy+p.z*vec2(.97,.24);
+      // Project tile washes from above so the roof slope cannot collapse a UV axis.
+      vec2 uv=material==${materials.tile.id} ? p.xz : p.xy+p.z*vec2(.97,.24);
       float f=noise(uv*2.)*.11+noise(uv*5.)*.092+noise(uv*19.)*.081;
       float shade=.77+.19*N.z+.16*abs(N.y)-.08*N.x;
       vec3 c=color*shade;

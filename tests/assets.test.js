@@ -32,7 +32,7 @@ test('instances transform independently without changing the prototype', () => {
 
 test('default study retains geometry budget and a single material id per triangle', () => {
   const { position, pigment } = batch(createAssetCache()(instances))
-  assert.equal(position.length / 9, 28320)
+  assert.equal(position.length / 9, 28314)
   assert.equal(pigment.length, (position.length / 3) * 4)
   const ids = new Set()
   for (let i = 3; i < pigment.length; i += 12) {
@@ -50,4 +50,20 @@ test('lattice overrides leave all other settings unchanged', () => {
   const changed = paintTable({ lattice: { wet: 1 } })
   base[index] = 1
   assert.deepEqual(changed, base)
+})
+
+test('side plaster continues from the gable to the foundation without a horizontal seam', () => {
+  const { position, pigment } = createAssetCache()(instances)[0].geometry
+  for (const side of [-3, 3]) {
+    let strips = 0
+    for (let i = 0; i < position.length; i += 9) {
+      if (pigment[(i / 3) * 4 + 3] !== materials.plaster.id) continue
+      if (![0, 3, 6].every((k) => position[i + k] === side && Math.abs(position[i + k + 2] + 0.25) < 1.74))
+        continue
+      const heights = [position[i + 1], position[i + 4], position[i + 7]]
+      assert.ok(Math.min(...heights) < 1 && Math.max(...heights) > 5.3)
+      strips++
+    }
+    assert.ok(strips > 0)
+  }
 })
