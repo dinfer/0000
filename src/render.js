@@ -1,11 +1,14 @@
-import { Camera, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
-import { house } from './house'
+import { Camera, Geometry, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
+import { createAssetCache, instances } from './assets'
+import { batch } from './batch'
+import { materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
 
 import { createEnvironment } from './environment'
 import { frameStats } from './stats'
 
 export function createScene(canvas, report) {
+  const resolve = createAssetCache()
   const stats = frameStats(report)
   const context = canvas.getContext('webgl2', { alpha: false, antialias: false })
   if (!context) throw Error('当前设备未启用 WebGL2')
@@ -29,6 +32,8 @@ export function createScene(canvas, report) {
     minFilter: gl.LINEAR,
   })
   const uniforms = {
+    paints: { value: paintTable() },
+    treeBase: { value: instances.find((o) => o.asset === 'bareTree').position },
     strokes: { value: target.textures[1] },
     scene: { value: target.texture },
     grain: { value: grain },
@@ -41,7 +46,7 @@ export function createScene(canvas, report) {
     geometry: new Triangle(gl),
     program: new Program(gl, {
       uniforms,
-      fragment,
+      fragment: fragment.replace('MATERIAL_COUNT', materialCount),
       depthTest: false,
       depthWrite: false,
       vertex: `#version 300 es
@@ -56,10 +61,12 @@ export function createScene(canvas, report) {
     cullFace: null,
     vertex: `#version 300 es
     uniform mat4 modelViewMatrix,projectionMatrix;
-    in vec3 position,normal,pigment;
+    in vec3 position,normal;
+    in vec4 pigment;
+    flat out int material;
     out vec3 p,N,color;
     void main(){
-      p=position; N=normal; color=pigment;
+      p=position; N=normal; color=pigment.rgb; material=int(round(pigment.a*255.));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragment: `#version 300 es
@@ -67,6 +74,8 @@ export function createScene(canvas, report) {
     uniform sampler2D grain;
     uniform float mode,light;
     in vec3 p,N,color;
+    flat in int material;
+    uniform vec3 paints[${materialCount}];
     uniform mat4 modelViewMatrix;
     layout(location=0) out vec4 frag;
     layout(location=1) out vec4 brush;
@@ -81,26 +90,37 @@ export function createScene(canvas, report) {
         float dirt=smoothstep(.33,.95,1.-p.y*.34+f*1.8);
         float eaves=smoothstep(4.38,5.56,p.y+f*1.7);
         c=mix(c,vec3(.14,.22,.22),max(dirt,eaves)*.46);
-        c+=f*(.31+color);
+        c+=f*(.31+color)*paints[material].z;
         vec3 d=vec3(abs(p.x),p.yz)-vec3(1.54,2.18,2.5);
         float warmth=exp(-dot(d,d)*2.)+.6*exp(-dot(p-vec3(0.,1.8,1.8),p-vec3(0.,1.8,1.8)));
         c+=vec3(1.,.45,.094)*light*warmth*.54;
       }
       vec3 v=vec3(noise(uv*14.),noise(uv*17.+24.),noise(uv*12.-52.));
       vec2 shift=(mat3(modelViewMatrix)*v).xy;
-      brush=vec4(.5+shift*.7,.5+.61*v.x+f,1.);
+      brush=vec4(.5+shift*.7,.5+.61*v.x+f,float(material)/255.);
       frag=vec4(c,1.);
     }`,
   })
-  let model, previous, frame, settings
+  let model, previous, frame, settings, appliedMaterials
   function draw(now) {
     frame = 0
     const { yaw, tilt, zoom, lift, pitch, tiles } = settings
     const key = [lift, pitch, tiles].join()
     if (key !== previous) {
       model?.geometry.remove()
-      model = stats.track(new Mesh(gl, { geometry: house(gl, settings), program }))
+      const parts = resolve(instances, { residence: { lift, pitch, tiles } })
+      const { position, normal, pigment } = batch(parts)
+      const geometry = new Geometry(gl, {
+        position: { size: 3, data: position },
+        normal: { size: 3, data: normal },
+        pigment: { size: 4, type: gl.UNSIGNED_BYTE, normalized: true, data: pigment },
+      })
+      model = stats.track(new Mesh(gl, { geometry, program }))
       previous = key
+    }
+    if (settings.materials !== appliedMaterials) {
+      appliedMaterials = settings.materials
+      uniforms.paints.value = paintTable(appliedMaterials)
     }
     const w = canvas.clientWidth,
       h = canvas.clientHeight

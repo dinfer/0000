@@ -1,0 +1,40 @@
+import { plaster, ink, stone, beam } from './palette.js'
+export function foundation(use) {
+  const { box } = use('stone')
+  // Stone plinth and stairway
+  for (let j = 0; j < 3; j++)
+    for (let i = -4; i <= 4; i++)
+      box((i + j) % 3 ? stone : 0x626d69, i * 0.76, 0.11 + j * 0.22, 0, 0.753, 0.215, 4.9)
+  for (let j = 0; j < 4; j++) box(0xb2ab99, 0, 0.08 + j * 0.08, 3.54 - 0.32 * j, 2.46, 0.16 * (j + 1), 0.325)
+  for (let j = 0; j < 4; j++) {
+    box(0xe1d1b4, 0, 0.16 * (j + 1), 3.54 - 0.32 * j, 2.52, 0.043, 0.35)
+    box(ink, 0, 0.16 * (j + 1) - 0.04, 3.71 - 0.32 * j, 2.46, 0.037, 0.02)
+  }
+  box(0x555950, 0, 0.68, 0, 6.96, 0.12, 5)
+}
+export function walls(use, { pitch, lift }) {
+  const { face, box } = use('plaster')
+  const { stroke } = use('tile')
+  box(plaster, 0, 3.01, -0.25, 6, 4.57, 3.5)
+  for (const side of [-1, 1]) {
+    const x = 3 * side
+    for (let j = 0; j < 12; j++) {
+      const point = (t) => [
+        x,
+        5.3 + pitch * (1 - t) * (1 - 0.53 * t) + lift * (0.18 + 0.82 * t * t) * 0.32,
+        -0.25 + 2.43 * t,
+      ]
+      const a = point(j / 12),
+        b = point((j + 1) / 12)
+      for (const v of [1, -1]) {
+        const at = ([x, y, z]) => [x, y, -0.25 + v * (z + 0.25)]
+        // Mirroring a half-gable reverses its winding. Keep both halves facing out.
+        const quad = [at(a), at(b), at([x, 5.1, b[2]]), at([x, 5.1, a[2]])]
+        face(plaster, ...(side === v ? quad : quad.reverse()))
+        stroke(ink, at(a), at(b), 0.055)
+      }
+    }
+    for (const z of [-2, 1.5]) use('timber').box(beam, x, 3, z, 0.13, 4.6, 0.13)
+    use('stone').box(stone, x, 1, -0.25, 0.06, 0.55, 3.54)
+  }
+}

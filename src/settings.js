@@ -1,10 +1,10 @@
+import { assets } from './assets.js'
 export const view = { yaw: 0.52, tilt: 0.24, zoom: 1 }
 export const defaults = {
   ...view,
   mode: 3,
-  lift: 0.51,
-  pitch: 1.57,
-  tiles: 40,
+  ...assets.residence.params,
+  materials: {},
   ink: 0.86,
   wet: 0.63,
   paper: 0.45,

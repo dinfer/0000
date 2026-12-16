@@ -1,3 +1,4 @@
+import { materials } from './materials'
 import { useState } from 'preact/hooks'
 import { shapeControls, cameraControls, inkControls, defaults, view } from './settings'
 
@@ -39,6 +40,40 @@ function Sliders({ items, params, adjust }) {
   ))
 }
 
+const multipliers = [
+  ['wet', '晕染', 0, 1.5],
+  ['ink', '墨线', 0, 1.5],
+  ['grain', '颗粒', 0, 1.5],
+]
+
+function MaterialControls({ params, update }) {
+  const [key, select] = useState('lattice')
+  const values = params.materials[key] ?? {}
+  function apply(next) {
+    update({ mode: 3, materials: { ...params.materials, [key]: next } })
+  }
+  return (
+    <>
+      <div class="material">
+        <select aria-label="材质类型" value={key} onChange={(e) => select(e.currentTarget.value)}>
+          {Object.entries(materials).map(([id, m]) => (
+            <option key={id} value={id}>
+              {m.label}
+            </option>
+          ))}
+        </select>
+        <small>相对全局倍率</small>
+        <button onClick={() => apply({})}>重置此项</button>
+      </div>
+      <Sliders
+        items={multipliers}
+        params={{ ...materials[key], ...values }}
+        adjust={(name, value) => apply({ ...values, [name]: value })}
+      />
+    </>
+  )
+}
+
 function Performance({ metrics, continuous, run, pinned, pin }) {
   return (
     <>
@@ -67,7 +102,7 @@ export function DevPanel({ open, params, set, ...perf }) {
   return (
     <aside id="tools" aria-label="开发工具">
       <nav>
-        {['视图', '形制', '笔墨', '性能'].map((name) => (
+        {['视图', '形制', '笔墨', '材质', '性能'].map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}>
             {name}
           </button>
@@ -92,6 +127,7 @@ export function DevPanel({ open, params, set, ...perf }) {
         )}
         {tab === '形制' && <Sliders items={shapeControls} {...{ params, adjust }} />}
         {tab === '笔墨' && <Sliders items={inkControls} {...{ params, adjust }} />}
+        {tab === '材质' && <MaterialControls {...{ params, update }} />}
         {tab === '性能' && <Performance {...perf} />}
       </section>
     </aside>

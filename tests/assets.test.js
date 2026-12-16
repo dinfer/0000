@@ -1,0 +1,53 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { createAssetCache, instances } from '../src/assets.js'
+import { batch } from '../src/batch.js'
+import { materials, paintTable } from '../src/materials.js'
+
+test('roof adjustments regenerate only the house, grass shares one prototype', () => {
+  const resolve = createAssetCache()
+  const original = resolve(instances)
+  const changed = resolve(instances, { residence: { tiles: 22 } })
+  assert.ok(original.slice(2).every((part) => part.geometry === original[2].geometry))
+  assert.ok(changed[0].geometry.position.length < original[0].geometry.position.length)
+  for (let i = 1; i < instances.length; i++) assert.equal(changed[i].geometry, original[i].geometry)
+})
+
+test('instances transform independently without changing the prototype', () => {
+  const parts = createAssetCache()([
+    { asset: 'tuft', position: [0, 0, 0] },
+    { asset: 'tuft', position: [1, 2, 3], scale: [2, 3, 1], yaw: Math.PI / 2 },
+  ])
+  const { position, normal } = batch(parts)
+  const local = parts[0].geometry.position
+  assert.deepEqual(position.slice(0, local.length), local)
+  for (let i = 0; i < local.length; i += 3) {
+    const offset = local.length + i
+    assert.ok(Math.abs(position[offset] - 1 - local[i + 2]) < 1e-5)
+    assert.ok(Math.abs(position[offset + 1] - 2 - 3 * local[i + 1]) < 1e-5)
+    assert.ok(Math.abs(position[offset + 2] - 3 + 2 * local[i]) < 1e-5)
+    assert.ok(Math.abs(Math.hypot(...normal.slice(offset, offset + 3)) - 1) < 1e-5)
+  }
+})
+
+test('default study retains geometry budget and a single material id per triangle', () => {
+  const { position, pigment } = batch(createAssetCache()(instances))
+  assert.equal(position.length / 9, 28320)
+  assert.equal(pigment.length, (position.length / 3) * 4)
+  const ids = new Set()
+  for (let i = 3; i < pigment.length; i += 12) {
+    ids.add(pigment[i])
+    assert.equal(pigment[i], pigment[i + 4])
+    assert.equal(pigment[i], pigment[i + 8])
+  }
+  assert.deepEqual(ids, new Set(Object.values(materials).map((m) => m.id)))
+})
+
+test('lattice overrides leave all other settings unchanged', () => {
+  const base = paintTable()
+  const index = materials.lattice.id * 3
+  assert.equal(base[index], 0.05)
+  const changed = paintTable({ lattice: { wet: 1 } })
+  base[index] = 1
+  assert.deepEqual(changed, base)
+})

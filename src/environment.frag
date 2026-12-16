@@ -2,6 +2,7 @@
 precision highp float;
 uniform sampler2D grain;
 uniform float layer,haze;
+uniform vec3 treeBase;
 in vec3 world;
 layout(location=0) out vec4 color;
 layout(location=1) out vec4 brush;
@@ -19,7 +20,7 @@ void main(){
   if(layer==3.){
     // Contact wash follows the plinth, steps and tree foot on the XZ plane.
     float d=min(boxDistance(p,vec2(3.44,2.47)),boxDistance(p-vec2(0.,3.),vec2(1.22,.69)));
-    d=min(d,length(p-vec2(-3.72,2.25)));
+    d=min(d,length(p-treeBase.xz));
     float stain=wash(p*1.7);
     float a=1.-smoothstep(0.,2.25,d+stain*.94+wash(p*10.)*.36);
     color=vec4(.17,.22,.21,a*(.49+.39*stain));

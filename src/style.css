@@ -184,3 +184,25 @@ p[role='alert'] {
     font-size: 10px;
   }
 }
+.material {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.material select {
+  height: 38px;
+  border-radius: 8px;
+  border: 1px solid #35463f38;
+  background: #ffffff80;
+  color: inherit;
+  padding: 0 6px;
+  font: inherit;
+  font-size: 16px;
+}
+.material button {
+  color: #a34530;
+}
+nav button {
+  padding: 0 2px;
+}
