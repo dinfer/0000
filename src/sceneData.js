@@ -9,7 +9,7 @@ const storageKey = 'moju-game-v2'
 const base = JSON.stringify(game)
 const initial = game.scenes[game.entryScene]
 
-function editorScene() {
+export function editorScene() {
   return {
     params: { ...defaults, ...initial.camera, ...initial.render },
     instances: initial.objects.map(({ model, primitive, ...rest }) => ({
@@ -24,10 +24,14 @@ function pick(params, schema) {
 }
 
 export function toGame({ params, instances }) {
-  const objects = instances.map(({ asset, ...rest }) => ({
-    ...rest,
-    [Object.hasOwn(game.models, asset) ? 'model' : 'primitive']: asset,
-  }))
+  const objects = instances.map(({ asset, ...rest }) =>
+    rest.group
+      ? rest
+      : {
+          ...rest,
+          [Object.hasOwn(game.models, asset) ? 'model' : 'primitive']: asset,
+        },
+  )
   const models = { ...game.models }
   if (models.residence) models.residence = editRoof(models.residence, params)
   const materials = Object.fromEntries(

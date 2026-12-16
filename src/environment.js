@@ -39,8 +39,10 @@ export function createEnvironment(gl, uniforms) {
   return {
     root,
     layers,
-    update({ mode, haze, inspect }) {
-      for (const mesh of layers) mesh.visible = !inspect && (mesh === ground || (mode === 3 && haze > 0))
+    update({ mode, haze, sunSize, inspect }) {
+      for (const mesh of layers)
+        mesh.visible =
+          !inspect && (mesh === ground || (mode === 3 && (haze > 0 || (mesh === layers[0] && sunSize > 0))))
     },
     dispose() {
       for (const mesh of layers) {

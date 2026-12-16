@@ -24,6 +24,7 @@ export function batch(parts) {
       n = geometry.normal
     pigment.set(geometry.pigment, (offset / 3) * 4)
     if (
+      !instance.matrix &&
       !instance.position?.some(Boolean) &&
       !instance.rotation?.some(Boolean) &&
       !instance.scale?.some((x) => x !== 1)
@@ -31,7 +32,7 @@ export function batch(parts) {
       position.set(p, offset)
       normal.set(n, offset)
     } else {
-      const matrix = applyTRS(transform, instance)
+      const matrix = instance.matrix ?? applyTRS(transform, instance)
       normals.getNormalMatrix(matrix)
       for (let i = 0; i < p.length; i += 3) {
         v.fromArray(p, i)

@@ -50,6 +50,7 @@ export function createGizmo(gl, stats) {
   function draw(renderer, camera, item, mode, ppm) {
     projection = null
     if (!item || mode === 'params') return
+    const placement = mode === 'place'
     const rotation = mode === 'rotation'
     root.position.set(...item.position)
 
@@ -69,13 +70,15 @@ export function createGizmo(gl, stats) {
     }
     const vectors = basis(mode, item.rotation).map((frame, i) => {
       const { shaft, arrow, cube, ring } = handles[i]
+      if (item.parentMatrix && mode !== 'position' && !placement)
+        for (const dir of frame) dir.transformDirection(item.parentMatrix)
       const axis = frame[i]
       const tangent = frame[(i + 1) % 3],
         bitangent = frame[(i + 2) % 3]
-      shaft.visible = !rotation
-      arrow.visible = mode === 'position'
-      cube.visible = mode === 'scale'
-      ring.visible = rotation
+      shaft.visible = !rotation && (!placement || i === 1)
+      arrow.visible = mode === 'position' || (placement && i === 1)
+      cube.visible = mode === 'scale' || (placement && i === 0)
+      ring.visible = rotation || (placement && i === 1)
       // Align local +Y shafts and +Z torus normals with the selected axis.
       for (const mesh of [shaft, arrow, cube, ring]) {
         const from = mesh === ring ? new Vec3(0, 0, 1) : new Vec3(0, 1, 0)
@@ -89,6 +92,18 @@ export function createGizmo(gl, stats) {
       cube.position.copy(axis).scale(74)
       return rotation ? [project(tangent, 62), project(bitangent, 62)] : [project(axis, 80)]
     })
+    if (placement) {
+      // Keep the placement ring readable even at a grazing camera angle.
+      const ring = handles[1].ring,
+        cube = handles[0].cube
+      ring.quaternion.copy(camera.quaternion)
+      ring.scale.set(0.82)
+      cube.position.set(78, 0, 0).applyQuaternion(camera.quaternion)
+      cube.scale.set(1.3)
+    } else {
+      handles[1].ring.scale.set(1)
+      handles[0].cube.scale.set(1)
+    }
     projection = { center, vectors, mode, ppm }
     renderer.render({ scene: root, camera, clear: false, sort: false })
   }

@@ -1,7 +1,8 @@
-import { names, exportScene } from './sceneData'
-import { Choices, Sliders } from './Controls'
-import { transforms, properties } from './inspector'
-
+import { useState } from 'preact/hooks'
+import { SceneTree, SpecialNode, title } from './SceneTree'
+import { reparent } from './hierarchy'
+import { Choices, Sliders, Section, Search } from './Controls'
+import { properties } from './inspector'
 import { TransformFields } from './TransformFields'
 function Parameters({ object, modify, scene, set }) {
   const { shared, items, defaults } = properties(object.asset)
@@ -19,63 +20,148 @@ function Parameters({ object, modify, scene, set }) {
   )
 }
 
-const fields = {
-  ...Object.fromEntries(Object.entries(transforms).map(([key, v]) => [v.name, key])),
-  参数: 'params',
+const tools = { 摆放: 'place', 移动: 'position', 旋转: 'rotation', 缩放: 'scale' }
+const tips = {
+  place: '拖中心或物体平移 · 绿环转向 · 箭头升降 · 红块等比缩放',
+  position: '沿世界轴移动 · 拖中心沿地面平移',
+  rotation: '拖动彩环旋转 · 红 X、绿 Y、蓝 Z',
+  scale: '沿局部轴缩放 · 拖中心等比缩放',
 }
-export function ScenePanel(props) {
-  const { scene, selected, choose, edit, saved, axis, switchAxis, browse, add } = props
-  const items = scene.instances
-  const object = items.find((o) => o.id === selected)
-  const field = axis
-  function remove() {
-    if (!confirm('删除所选实例？')) return
-    const next = items.filter((o) => o.id !== selected)
-    edit(() => next, next[0]?.id)
+
+function Inspector(props) {
+  const { tree, node, choose, add, edit, modify, browse, axis, switchAxis, locked, toggle } = props
+  const { item, ancestors, children } = node
+  const [moving, move] = useState(false)
+  const [query, search] = useState('')
+  const descendants = tree.order.filter((w) => w.ancestors.includes(item.id))
+  const targets = tree.order.filter(
+    (o) => o.group && o.id !== item.id && !o.ancestors.includes(item.id) && title(o).includes(query.trim()),
+  )
+  function relocate(parent) {
+    try {
+      const next = reparent(tree, item.id, parent)
+      modify(item.id, () => next)
+      move(false)
+    } catch (error) {
+      alert(error.message)
+    }
   }
-  return (
-    <div class="scene">
-      <div class="toolbar">
-        <select
-          aria-label="场景实例"
-          value={selected ?? ''}
-          onChange={(e) => choose(e.currentTarget.value || undefined)}
-        >
-          <option value="">未选择</option>
-          {items.map((o) => (
-            <option key={o.id} value={o.id}>
-              {names[o.asset]} · {o.id}
-            </option>
-          ))}
-        </select>
-        <button onClick={browse}>＋ 添加</button>
-        <button disabled={!object} onClick={() => add(object.asset, object)}>
-          复制
+  function remove() {
+    if (
+      !confirm(
+        '删除 ' +
+          title(item) +
+          (descendants.length ? ' 及其 ' + descendants.length + ' 个子节点' : '') +
+          '？',
+      )
+    )
+      return
+    const ids = new Set([item.id, ...descendants.map((o) => o.id)])
+    edit((items) => items.filter((o) => !ids.has(o.id)), item.parent ?? null)
+  }
+  if (moving)
+    return (
+      <>
+        <button class="backlink" onClick={() => move(false)}>
+          ‹ {title(item)}
         </button>
-        <button disabled={!object} class="remove" onClick={remove}>
+        <Section title="移入分组" hint="保持世界位置、旋转和大小">
+          <Search label="搜索分组" value={query} change={search} />
+          <button disabled={!item.parent} onClick={() => relocate(undefined)}>
+            场景根目录
+          </button>
+          {targets.map((o) => (
+            <button key={o.id} disabled={o.id === item.parent} onClick={() => relocate(o.id)}>
+              {title(o)} · {o.id}
+            </button>
+          ))}
+        </Section>
+      </>
+    )
+  return (
+    <>
+      {ancestors.length > 0 && (
+        <div class="path">
+          <button onClick={() => choose(null)}>‹ 场景树</button>
+          {ancestors.map((id) => (
+            <button key={id} onClick={() => choose(id)}>
+              / {tree.nodes.get(id).item.group}
+            </button>
+          ))}
+        </div>
+      )}
+      <div class="toolbar">
+        {!ancestors.length && (
+          <button class="backlink" onClick={() => choose(null)}>
+            ‹ 场景树
+          </button>
+        )}
+        <strong>{title(item)}</strong>
+        <button onClick={() => move(true)}>移入</button>
+        <button onClick={() => add(item.asset, item)}>复制</button>
+        <button class="remove" onClick={remove}>
           删除
         </button>
       </div>
-      {object ? (
-        <>
-          <Choices
-            options={Object.keys(fields)}
-            value={transforms[field]?.name ?? '参数'}
-            change={(name) => switchAxis(fields[name])}
-          />
-          {axis === 'params' ? (
-            <Parameters {...props} object={object} />
-          ) : (
-            <TransformFields {...props} field={field} object={object} />
-          )}
-        </>
-      ) : (
-        <p>{items.length ? '点选画面中的物体，或从列表选择实例。' : '场景为空，请从资产中添加对象。'}</p>
-      )}
-      <div class="download">
-        <small>{saved ? '已保存到本机' : '本机未保存，请导出'}</small>
-        <button onClick={() => exportScene(scene)}>导出 JSON</button>
+      <Choices
+        options={Object.keys(tools)}
+        value={Object.keys(tools).find((k) => tools[k] === axis)}
+        change={(name) => switchAxis(tools[name])}
+      />
+      <small>{tips[axis]}</small>
+      <div>
+        {['position', 'rotation', 'scale'].map((field) => (
+          <TransformFields key={field} object={item} {...{ field, modify, locked, toggle }} />
+        ))}
       </div>
+      {item.group ? (
+        <Section title="组内对象" hint="点选子项进入编辑 · 变换使用父组局部坐标">
+          <label>
+            组名
+            <input
+              key={item.id + item.group}
+              defaultValue={item.group}
+              onChange={(e) => {
+                const group = e.currentTarget.value.trim()
+                if (group) modify(item.id, (o) => ({ ...o, group }))
+                else e.currentTarget.value = item.group
+              }}
+            />
+          </label>
+          <div class="toolbar">
+            <button onClick={() => add('group')}>＋ 子组</button>
+            <button onClick={browse}>＋ 资产</button>
+          </div>
+          {children.map((c) => (
+            <button key={c.item.id} onClick={() => choose(c.item.id)}>
+              {title(c.item)}
+            </button>
+          ))}
+        </Section>
+      ) : (
+        properties(item.asset).items.length > 0 && (
+          <Section title="参数">
+            <Parameters {...props} object={item} />
+          </Section>
+        )
+      )}
+    </>
+  )
+}
+export function ScenePanel(props) {
+  const [locked, toggle] = useState(true)
+  const [query, search] = useState('')
+  const [closed, fold] = useState(new Set())
+  const node = props.tree.nodes.get(props.selected)
+  return (
+    <div class="scene">
+      {typeof props.selected === 'symbol' ? (
+        <SpecialNode {...props} />
+      ) : node ? (
+        <Inspector key={node.item.id} {...props} {...{ node, locked, toggle }} />
+      ) : (
+        <SceneTree {...props} {...{ query, search, closed, fold }} />
+      )}
     </div>
   )
 }

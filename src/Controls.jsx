@@ -16,14 +16,39 @@ export function Sliders({ items, params, adjust }) {
   ))
 }
 
-export function Choices({ options, value, change }) {
+export function Choices({ options, value, change, primary = false }) {
   return (
-    <div class="axes">
+    <div class={primary ? 'tabs primary' : 'tabs'}>
       {options.map((option) => (
         <button key={option} aria-pressed={option === value} onClick={() => change(option)}>
           {option}
         </button>
       ))}
     </div>
+  )
+}
+
+export function Section({ title, hint, reset, children }) {
+  return (
+    <div class="section">
+      <div class="section-title">
+        <strong>{title}</strong>
+        {reset && <button onClick={reset}>重置{title}</button>}
+      </div>
+      {hint && <small>{hint}</small>}
+      {children}
+    </div>
+  )
+}
+
+export function Search({ label, value, change }) {
+  return (
+    <input
+      type="search"
+      aria-label={label}
+      placeholder={label}
+      value={value}
+      onInput={(e) => change(e.currentTarget.value)}
+    />
   )
 }

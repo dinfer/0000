@@ -1,6 +1,7 @@
 import { useState, useReducer, useRef, useEffect, useMemo } from 'preact/hooks'
 import { historyFor, reduceHistory } from './history'
-import { loadScene, saveScene, newInstance } from './sceneData'
+import { hierarchy, copyGroup, nextId } from './hierarchy'
+import { editorScene, loadScene, saveScene, newInstance } from './sceneData'
 import { view, defaults } from './settings'
 import { inspectionInstance, inspectionView } from './inspect'
 
@@ -13,10 +14,13 @@ function requestedSubject() {
 }
 
 export function useEditor(open, tab) {
-  const [history, dispatch] = useReducer(reduceHistory, null, () => historyFor(loadScene()))
+  const [history, dispatch] = useReducer(reduceHistory, null, () => ({
+    ...historyFor(loadScene()),
+    selected: null,
+  }))
   const { scene, selected } = history
   const [saved, status] = useState(false)
-  const [axis, switchAxis] = useState('position')
+  const [axis, switchAxis] = useState('place')
   const [subject, show] = useState(requestedSubject)
   const [detail, setDetail] = useState(() => inspectionView(subject))
   const [play, setPlay] = useState(null)
@@ -40,10 +44,8 @@ export function useEditor(open, tab) {
   const edit = (fn, id) => change((s) => ({ ...s, instances: fn(s.instances) }), id)
   const modify = (id, fn) => edit((items) => items.map((o) => (o.id === id ? fn(o) : o)))
   const editing = open && tab === '场景' && !subject
-  const instances = useMemo(
-    () => (subject ? [inspectionInstance(subject)] : scene.instances),
-    [subject, scene.instances],
-  )
+  const tree = useMemo(() => hierarchy(scene.instances), [scene.instances])
+  const instances = useMemo(() => (subject ? [inspectionInstance(subject)] : tree.order), [subject, tree])
   const game = useMemo(() => cameraOf(scene.params), [scene.params])
   const active = subject ? detail : open ? camera : (play ?? game)
   const params = useMemo(
@@ -56,10 +58,24 @@ export function useEditor(open, tab) {
       ? move
       : (next) => setPlay((p) => next(p ?? cameraOf(scene.params)))
   function add(asset, source) {
-    const item = newInstance(scene.instances, asset, source)
-    edit((list) => [...list, item], item.id)
-    if (asset === 'residence' && scene.instances.length) move((p) => ({ ...p, zoom: 0.56 }))
-    switchAxis('position')
+    const items = scene.instances
+    const current = tree.nodes.get(selected)?.item
+    const parent = source ? source.parent : current?.group ? current.id : current?.parent
+    let added
+    if (source?.group) added = copyGroup(tree, source.id)
+    else if (asset === 'group') {
+      const id = nextId(items, 'group')
+      added = [{ id, group: '分组 ' + id.split('-').at(-1), position: [0, 0, 0], parent }]
+    } else added = [{ ...newInstance(items, asset, source), parent }]
+    edit((list) => [...list, ...added], added[0].id)
+    switchAxis('place')
+  }
+  function reset() {
+    if (confirm('恢复发布的游戏配置？本机修改会被替换，可撤销。')) {
+      change(() => editorScene(), null)
+      switchAxis('place')
+      return true
+    }
   }
   const inspect = (key) => {
     window.history.replaceState(
@@ -102,6 +118,8 @@ export function useEditor(open, tab) {
     edit,
     modify,
     add,
+    tree,
+    reset,
     saved,
     axis,
     switchAxis,

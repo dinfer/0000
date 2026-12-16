@@ -6,7 +6,7 @@ import { useEditor } from './useEditor'
 import './style.css'
 
 function App() {
-  const [tab, selectTab] = useState('视图')
+  const [tab, selectTab] = useState('场景')
   const [open, toggle] = useState(false)
   const [continuous, run] = useState(false)
   const [pinned, pin] = useState(false)
@@ -14,7 +14,7 @@ function App() {
   const editor = useEditor(open, tab)
   const { params, set, history, dispatch, subject, inspect } = editor
   const select = (name) => {
-    if (subject && ['场景', '环境'].includes(name)) inspect('')
+    if (subject && name === '场景') inspect('')
     selectTab(name)
   }
   return (

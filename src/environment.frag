@@ -31,12 +31,12 @@ void main(){
   float ridge=1.96+mountainY-layer*spacing+relief*(1.15*cos(.63*p.x+.38*p.y+layer)+3.6*wash(p*.46)+.76*stain);
   float d=ridge-world.y;
   float fade=(1.-smoothstep(.0,3.3,d))*smoothstep(-.073,.071,d);
-  float a=fade*(.21+.09*layer+stain*.28);
+  float a=fade*(.21+.09*layer+stain*.28)*haze;
   vec3 pigment=vec3(.29,.41,.43);
   if(layer==0. && sunSize>0.){
     float sun=1.-smoothstep(sunSize-.03,sunSize+.02,length(world-vec3(-16.*sin(sunAngle),sunY,-16.*cos(sunAngle)))+.04*stain);
     pigment=mix(pigment,vec3(.83,.29,.17)+stain*.2,sun);
-    a=mix(a,.85,sun);
+    a=mix(a,.68,sun);
   }
-  color=vec4(pigment,a*haze);
+  color=vec4(pigment,a);
 }

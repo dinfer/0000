@@ -21,21 +21,28 @@ export function createMeshes(gl, program, stats) {
     for (const g of geometries.values()) g.remove()
     geometries.clear()
   }
-  function update({ instances, editing, lift, pitch, tiles, inspect, selected }) {
+  function update({ instances: all, editing, lift, pitch, tiles, inspect, selected }) {
+    const instances = all.filter((o) => !o.group)
     if (!instances.length) {
       clear()
-      lastItems = instances
+      lastItems = all
       lastKey = null
       return
     }
     const key = JSON.stringify([editing, lift, pitch, tiles, instances.map((o) => [o.id, o.asset, o.params])])
-    if (key !== lastKey || (!editing && instances !== lastItems)) {
-      clear()
+    if (key !== lastKey || (!editing && all !== lastItems)) {
+      while (root.children.length) root.children[0].setParent(null)
       const parts = resolve(instances, {
         residence: { lift, pitch, tiles },
         ...(inspect && { roof: { lift, pitch, tiles }, walls: { lift, pitch } }),
       })
       const sources = editing ? parts : [{ geometry: batch(parts) }]
+      const active = new Set(sources.map((p) => p.geometry))
+      for (const [data, g] of geometries)
+        if (!active.has(data)) {
+          g.remove()
+          geometries.delete(data)
+        }
       for (const part of sources) {
         if (!geometries.has(part.geometry)) geometries.set(part.geometry, geometry(part.geometry))
         const mesh = stats.track(new Mesh(gl, { geometry: geometries.get(part.geometry), program }))
@@ -49,11 +56,16 @@ export function createMeshes(gl, program, stats) {
     }
     if (editing) {
       root.children.forEach((mesh, i) => {
-        mesh.highlight = mesh.instanceId === selected
-        applyTRS(mesh, instances[i])
+        const item = instances[i]
+        mesh.highlight = mesh.instanceId === selected || item.ancestors?.includes(selected)
+        mesh.matrixAutoUpdate = !item.matrix
+        if (item.matrix) {
+          mesh.matrix.copy(item.matrix)
+          mesh.worldMatrixNeedsUpdate = true
+        } else applyTRS(mesh, item)
       })
     }
-    lastItems = instances
+    lastItems = all
   }
   function pick(camera, point) {
     ray.castMouse(camera, point)

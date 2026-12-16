@@ -1,3 +1,4 @@
+import { localEdit } from './hierarchy'
 import { dragHandle } from './gizmoMath'
 import { groundDelta } from './sceneData'
 import { useEffect, useRef, useState } from 'preact/hooks'
@@ -20,16 +21,17 @@ function bindGestures(el, scene, editor) {
     pinch = touches.size > 1
     blank = null
     drag = null
-    const { editing, choose, selected, instances } = editor.current
+    const { editing, choose, selected, tree } = editor.current
     if (editing && !pinch) {
       const rect = el.getBoundingClientRect()
       const hit = scene.current.handle(e.clientX, e.clientY)
-      const id = hit ? selected : scene.current.pick(e.clientX, e.clientY)
+      const picked = hit ? selected : scene.current.pick(e.clientX, e.clientY)
+      const id = tree.nodes.get(picked)?.ancestors.includes(selected) ? selected : picked
       if (!id) blank = e
       else {
         choose(id)
         drag = {
-          item: instances.find((o) => o.id === id),
+          node: tree.nodes.get(id),
           hit: hit ?? { mode: 'position', index: -1 },
           start: e,
           rect,
@@ -67,11 +69,12 @@ function bindGestures(el, scene, editor) {
       }))
     } else if (touches.size === 1 && !pinch && drag && editor.current.editing) {
       const { modify, params } = editor.current
-      const { item, hit, start, rect } = drag
+      const { node, hit, start, rect } = drag
       const delta = [e.clientX - start.clientX, e.clientY - start.clientY]
       const ground = groundDelta(...delta, scene.current.pixelsPerMetre, params)
       const current = [e.clientX - rect.left, e.clientY - rect.top]
-      modify(item.id, () => dragHandle(item, hit, delta, current, ground))
+      const result = dragHandle(node.world, hit, delta, current, ground)
+      modify(node.item.id, () => localEdit(node, result))
     } else if (touches.size === 1 && !pinch) {
       set((p) => ({
         ...p,
@@ -95,13 +98,14 @@ export function Viewport({
   continuous,
   report,
   instances,
+  tree,
   editing,
   selected,
   choose,
   modify,
 }) {
   const editor = useRef()
-  editor.current = { editing, selected, choose, modify, params, navigate, axis, instances }
+  editor.current = { editing, selected, choose, modify, params, navigate, axis, tree }
   const canvas = useRef(),
     scene = useRef()
   const [error, fail] = useState('')

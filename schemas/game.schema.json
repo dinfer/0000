@@ -15,7 +15,7 @@
       "$ref": "#/$defs/__schema7"
     },
     "scenes": {
-      "$ref": "#/$defs/__schema29"
+      "$ref": "#/$defs/__schema38"
     }
   },
   "required": [
@@ -170,14 +170,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {
-                "depth": {
-                  "$ref": "#/$defs/__schema19"
-                }
-              },
-              "additionalProperties": false,
-              "description": "枯树图元参数"
+              "$ref": "#/$defs/__schema19"
             }
           },
           "required": [
@@ -207,14 +200,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {
-                "height": {
-                  "$ref": "#/$defs/__schema21"
-                }
-              },
-              "additionalProperties": false,
-              "description": "草丛图元参数"
+              "$ref": "#/$defs/__schema22"
             }
           },
           "required": [
@@ -244,20 +230,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {
-                "lift": {
-                  "$ref": "#/$defs/__schema23"
-                },
-                "pitch": {
-                  "$ref": "#/$defs/__schema25"
-                },
-                "tiles": {
-                  "$ref": "#/$defs/__schema27"
-                }
-              },
-              "additionalProperties": false,
-              "description": "屋顶图元参数"
+              "$ref": "#/$defs/__schema25"
             }
           },
           "required": [
@@ -287,17 +260,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {
-                "lift": {
-                  "$ref": "#/$defs/__schema23"
-                },
-                "pitch": {
-                  "$ref": "#/$defs/__schema25"
-                }
-              },
-              "additionalProperties": false,
-              "description": "墙体图元参数"
+              "$ref": "#/$defs/__schema32"
             }
           },
           "required": [
@@ -327,10 +290,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false,
-              "description": "地基图元参数"
+              "$ref": "#/$defs/__schema33"
             }
           },
           "required": [
@@ -360,10 +320,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false,
-              "description": "木构图元参数"
+              "$ref": "#/$defs/__schema34"
             }
           },
           "required": [
@@ -393,10 +350,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false,
-              "description": "门窗图元参数"
+              "$ref": "#/$defs/__schema35"
             }
           },
           "required": [
@@ -426,10 +380,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false,
-              "description": "单窗图元参数"
+              "$ref": "#/$defs/__schema36"
             }
           },
           "required": [
@@ -459,10 +410,7 @@
             },
             "params": {
               "default": {},
-              "type": "object",
-              "properties": {},
-              "additionalProperties": false,
-              "description": "灯笼图元参数"
+              "$ref": "#/$defs/__schema37"
             }
           },
           "required": [
@@ -562,73 +510,152 @@
       "exclusiveMinimum": 0
     },
     "__schema19": {
+      "type": "object",
+      "properties": {
+        "depth": {
+          "$ref": "#/$defs/__schema20"
+        }
+      },
+      "additionalProperties": false,
+      "description": "枯树图元参数"
+    },
+    "__schema20": {
       "default": 7,
       "title": "枝级",
       "description": "主枝最大递归深度",
       "step": 1,
       "unit": "",
-      "$ref": "#/$defs/__schema20"
+      "$ref": "#/$defs/__schema21"
     },
-    "__schema20": {
+    "__schema21": {
       "type": "integer",
       "minimum": 2,
       "maximum": 9,
       "multipleOf": 1
     },
-    "__schema21": {
+    "__schema22": {
+      "type": "object",
+      "properties": {
+        "height": {
+          "$ref": "#/$defs/__schema23"
+        }
+      },
+      "additionalProperties": false,
+      "description": "草丛图元参数"
+    },
+    "__schema23": {
       "default": 0.5,
       "title": "草高",
       "description": "草丛基准高度",
-      "step": 0.01,
-      "unit": "m",
-      "$ref": "#/$defs/__schema22"
-    },
-    "__schema22": {
-      "type": "number",
-      "minimum": 0.1,
-      "maximum": 2
-    },
-    "__schema23": {
-      "default": 0.51,
-      "title": "起翘",
-      "description": "屋檐两端抬高量",
       "step": 0.01,
       "unit": "m",
       "$ref": "#/$defs/__schema24"
     },
     "__schema24": {
       "type": "number",
+      "minimum": 0.1,
+      "maximum": 2
+    },
+    "__schema25": {
+      "type": "object",
+      "properties": {
+        "lift": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "pitch": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "tiles": {
+          "$ref": "#/$defs/__schema30"
+        }
+      },
+      "additionalProperties": false,
+      "description": "屋顶图元参数"
+    },
+    "__schema26": {
+      "default": 0.51,
+      "title": "起翘",
+      "description": "屋檐两端抬高量",
+      "step": 0.01,
+      "unit": "m",
+      "$ref": "#/$defs/__schema27"
+    },
+    "__schema27": {
+      "type": "number",
       "minimum": 0,
       "maximum": 0.96
     },
-    "__schema25": {
+    "__schema28": {
       "default": 1.57,
       "title": "屋高",
       "description": "屋脊相对檐口高度",
       "step": 0.01,
       "unit": "m",
-      "$ref": "#/$defs/__schema26"
+      "$ref": "#/$defs/__schema29"
     },
-    "__schema26": {
+    "__schema29": {
       "type": "number",
       "minimum": 0.85,
       "maximum": 2.35
     },
-    "__schema27": {
+    "__schema30": {
       "default": 40,
       "title": "瓦垄",
       "description": "屋面瓦垄数量，取偶数",
       "step": 2,
       "unit": "",
-      "$ref": "#/$defs/__schema28"
+      "$ref": "#/$defs/__schema31"
     },
-    "__schema28": {
+    "__schema31": {
       "type": "integer",
       "minimum": 20,
       "maximum": 64,
       "multipleOf": 2
     },
-    "__schema29": {
+    "__schema32": {
+      "type": "object",
+      "properties": {
+        "lift": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "pitch": {
+          "$ref": "#/$defs/__schema28"
+        }
+      },
+      "additionalProperties": false,
+      "description": "墙体图元参数"
+    },
+    "__schema33": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "地基图元参数"
+    },
+    "__schema34": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "木构图元参数"
+    },
+    "__schema35": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "门窗图元参数"
+    },
+    "__schema36": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "单窗图元参数"
+    },
+    "__schema37": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "灯笼图元参数"
+    },
+    "__schema38": {
       "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/__schema8"
@@ -643,12 +670,12 @@
               "yaw": {
                 "default": 0.52,
                 "description": "水平角，弧度",
-                "$ref": "#/$defs/__schema30"
+                "$ref": "#/$defs/__schema39"
               },
               "tilt": {
                 "default": 0.24,
                 "description": "俯角，弧度",
-                "$ref": "#/$defs/__schema31"
+                "$ref": "#/$defs/__schema40"
               },
               "zoom": {
                 "default": 1,
@@ -656,7 +683,7 @@
                 "description": "正交相机倍率",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema32"
+                "$ref": "#/$defs/__schema41"
               },
               "centerX": {
                 "default": -0.93,
@@ -680,7 +707,7 @@
               "mode": {
                 "default": 3,
                 "description": "渲染模式索引",
-                "$ref": "#/$defs/__schema33"
+                "$ref": "#/$defs/__schema42"
               },
               "mountainY": {
                 "default": 0,
@@ -688,7 +715,7 @@
                 "description": "远山高度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema34"
+                "$ref": "#/$defs/__schema43"
               },
               "relief": {
                 "default": 1,
@@ -696,7 +723,7 @@
                 "description": "山形起伏倍率",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema35"
+                "$ref": "#/$defs/__schema44"
               },
               "spacing": {
                 "default": 0.8,
@@ -704,7 +731,7 @@
                 "description": "山层间隔",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema36"
+                "$ref": "#/$defs/__schema45"
               },
               "haze": {
                 "default": 0.8,
@@ -712,7 +739,7 @@
                 "description": "远山墨色浓度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema37"
+                "$ref": "#/$defs/__schema46"
               },
               "sunY": {
                 "default": 4.32,
@@ -720,7 +747,7 @@
                 "description": "太阳高度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema38"
+                "$ref": "#/$defs/__schema47"
               },
               "sunAngle": {
                 "default": 0.804,
@@ -728,7 +755,7 @@
                 "description": "太阳水平角",
                 "step": 0.01,
                 "unit": "rad",
-                "$ref": "#/$defs/__schema39"
+                "$ref": "#/$defs/__schema48"
               },
               "sunSize": {
                 "default": 0.69,
@@ -736,7 +763,7 @@
                 "description": "太阳尺寸",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema40"
+                "$ref": "#/$defs/__schema49"
               },
               "ink": {
                 "default": 0.86,
@@ -744,7 +771,7 @@
                 "description": "全局描线强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema41"
+                "$ref": "#/$defs/__schema50"
               },
               "wet": {
                 "default": 0.63,
@@ -752,7 +779,7 @@
                 "description": "全局晕染强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema42"
+                "$ref": "#/$defs/__schema51"
               },
               "paper": {
                 "default": 0.45,
@@ -760,7 +787,7 @@
                 "description": "纸面颗粒强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema43"
+                "$ref": "#/$defs/__schema52"
               },
               "light": {
                 "default": 0.78,
@@ -768,7 +795,7 @@
                 "description": "暖光强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema44"
+                "$ref": "#/$defs/__schema53"
               }
             },
             "additionalProperties": false
@@ -776,7 +803,7 @@
           "objects": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/__schema45"
+              "$ref": "#/$defs/__schema54"
             }
           }
         },
@@ -786,80 +813,80 @@
         "additionalProperties": false
       }
     },
-    "__schema30": {
+    "__schema39": {
       "type": "number"
     },
-    "__schema31": {
+    "__schema40": {
       "type": "number",
       "minimum": 0.02,
       "maximum": 1.2
     },
-    "__schema32": {
+    "__schema41": {
       "type": "number",
       "minimum": 0.56,
       "maximum": 2.35
     },
-    "__schema33": {
+    "__schema42": {
       "type": "integer",
       "minimum": 0,
       "maximum": 3
     },
-    "__schema34": {
+    "__schema43": {
       "type": "number",
       "minimum": -5,
       "maximum": 4
     },
-    "__schema35": {
+    "__schema44": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.6
     },
-    "__schema36": {
+    "__schema45": {
       "type": "number",
       "minimum": 0.1,
       "maximum": 2
     },
-    "__schema37": {
+    "__schema46": {
       "type": "number",
       "minimum": 0,
       "maximum": 1
     },
-    "__schema38": {
+    "__schema47": {
       "type": "number",
       "minimum": -3,
       "maximum": 7.5
     },
-    "__schema39": {
+    "__schema48": {
       "type": "number",
       "minimum": -3.14,
       "maximum": 3.14
     },
-    "__schema40": {
+    "__schema49": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.4
     },
-    "__schema41": {
+    "__schema50": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema42": {
+    "__schema51": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.5
     },
-    "__schema43": {
+    "__schema52": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema44": {
+    "__schema53": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema45": {
+    "__schema54": {
       "anyOf": [
         {
           "type": "object",
@@ -876,6 +903,37 @@
             "scale": {
               "$ref": "#/$defs/__schema16"
             },
+            "parent": {
+              "$ref": "#/$defs/__schema55"
+            },
+            "group": {
+              "$ref": "#/$defs/__schema1"
+            }
+          },
+          "required": [
+            "id",
+            "group"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "parent": {
+              "$ref": "#/$defs/__schema55"
+            },
             "model": {
               "$ref": "#/$defs/__schema1"
             }
@@ -887,9 +945,311 @@
           "additionalProperties": false
         },
         {
-          "$ref": "#/$defs/__schema9"
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "bareTree"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema19"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "tuft"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema22"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "roof"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema25"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "walls"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema32"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "foundation"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema33"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "frame"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema34"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "openings"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema35"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "window"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema36"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema55"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "lantern"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema37"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            }
+          ]
         }
       ]
+    },
+    "__schema55": {
+      "description": "父分组 ID，省略时位于根目录",
+      "$ref": "#/$defs/__schema1"
     }
   }
 }

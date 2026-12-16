@@ -26,6 +26,28 @@ const length = (a) => Math.hypot(...a)
 // touch tolerance (CSS pixels) and drag constraints, frozen at pointer down.
 export function hitHandle({ mode, center, vectors, ppm }, point) {
   const p = sub(point, center)
+  if (mode === 'place') {
+    if (length(sub(p, [78, 0])) < 15) return { mode: 'scale', index: -1 }
+    if (Math.abs(p[0]) < 13 && p[1] < -17 && p[1] >= vectors[1][0][1] - 12) {
+      return { mode: 'position', index: 1, delta: (d) => (d[1] * 80) / (vectors[1][0][1] * ppm) }
+    }
+    if (Math.abs(length(p) - 51) < 12) {
+      let previous = Math.atan2(-p[1], p[0]),
+        total = 0
+      return {
+        mode: 'rotation',
+        index: 1,
+        delta: (_, current) => {
+          const [x, y] = sub(current, center)
+          const next = Math.atan2(-y, x)
+          total += Math.atan2(Math.sin(next - previous), Math.cos(next - previous))
+          previous = next
+          return total
+        },
+      }
+    }
+    return length(p) < 18 ? { mode: 'position', index: -1 } : undefined
+  }
   if (mode !== 'rotation' && length(p) < 15) return { mode, index: -1 }
   let best = mode === 'rotation' ? 12 : 16,
     hit

@@ -71,32 +71,44 @@ export function NumberField({ label, name, value, step, unit, onChange, positive
   )
 }
 
-export function TransformFields({ object, field, modify }) {
+export function TransformFields({ object, field, modify, locked, toggle }) {
   const { name, unit, step } = transforms[field]
   return (
     <>
-      <div class="vector" key={object.id + ':' + field}>
-        {vectorOf(object, field).map((value, i) => (
-          <NumberField
-            key={i}
-            label={'XYZ'[i]}
-            name={name + 'XYZ'[i]}
-            {...{ unit, step, value }}
-            positive={field === 'scale'}
-            onChange={(v) => modify(object.id, (o) => changeAxis(o, field, i, v))}
-          />
-        ))}
+      <div class="transform-row">
+        {field === 'scale' ? (
+          <button
+            class="field-title"
+            aria-label="锁定缩放比例"
+            aria-pressed={locked}
+            onClick={() => toggle(!locked)}
+          >
+            {name}
+            <small>{locked ? '联动' : '独立'}</small>
+          </button>
+        ) : (
+          <span class="field-title">{name}</span>
+        )}
+        <div class="vector" key={object.id + ':' + field}>
+          {vectorOf(object, field).map((value, i) => (
+            <NumberField
+              key={i}
+              label={'XYZ'[i]}
+              name={name + 'XYZ'[i]}
+              {...{ unit, step, value }}
+              positive={field === 'scale'}
+              onChange={(v) =>
+                modify(object.id, (o) => {
+                  if (field !== 'scale' || !locked) return changeAxis(o, field, i, v)
+                  const scale = vectorOf(o, field)
+                  const next = scale.map((x) => (x * v) / scale[i])
+                  return next.every((x) => Number.isFinite(x) && x > 0) ? { ...o, scale: next } : o
+                })
+              }
+            />
+          ))}
+        </div>
       </div>
-      <small>左右拖动轴名微调 · 点数值输入</small>
-      <small>
-        {
-          {
-            position: '拖箭头沿单轴移动 · 拖中心或物体沿地面移动',
-            rotation: '拖彩环旋转 · 红 X、绿 Y、蓝 Z',
-            scale: '拖方块沿局部轴缩放 · 上下拖中心等比缩放',
-          }[field]
-        }
-      </small>
     </>
   )
 }

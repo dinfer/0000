@@ -21,11 +21,11 @@ export function reduceHistory(state, action) {
       const scene = action.change(state.scene)
       if (scene === state.scene) return state
       const group = action.gesture != null && state.gesture === action.gesture
-      const selected = action.selected ?? state.selected
+      const selected = action.selected === undefined ? state.selected : action.selected
       return {
         scene,
         selected:
-          selected == null || scene.instances.some((o) => o.id === selected)
+          selected == null || typeof selected === 'symbol' || scene.instances.some((o) => o.id === selected)
             ? selected
             : scene.instances[0]?.id,
         past: group ? past : [...past.slice(-59), snapshot(state)],

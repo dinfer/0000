@@ -41,20 +41,31 @@ const trs = {
   rotation: vector(z.number()).default([0, 0, 0]).describe('XYZ 欧拉角，弧度'),
   scale: vector(z.number().positive()).default([1, 1, 1]).describe('各轴缩放倍率'),
 }
-const primitive = z.discriminatedUnion(
-  'primitive',
-  Object.values(primitives).map(({ type, schema }) =>
-    z.strictObject({ ...trs, primitive: z.literal(type), params: schema.prefault({}) }),
-  ),
-)
+const primitiveWith = (fields) =>
+  z.discriminatedUnion(
+    'primitive',
+    Object.values(primitives).map(({ type, schema }) =>
+      z.strictObject({ ...fields, primitive: z.literal(type), params: schema.prefault({}) }),
+    ),
+  )
 function unique(items) {
   return new Set(items.map((o) => o.id)).size === items.length
 }
+const primitive = primitiveWith(trs)
+const node = { ...trs, parent: id.optional().describe('父分组 ID，省略时位于根目录') }
 const model = z.strictObject({ name: id, children: z.array(primitive).min(1).refine(unique, '重复部件 ID') })
 const scene = z.strictObject({
   camera: cameraSchema.prefault({}),
   render: renderSchema.prefault({}),
-  objects: z.array(z.union([z.strictObject({ ...trs, model: id }), primitive])).refine(unique, '重复实例 ID'),
+  objects: z
+    .array(
+      z.union([
+        z.strictObject({ ...node, group: id }),
+        z.strictObject({ ...node, model: id }),
+        primitiveWith(node),
+      ]),
+    )
+    .refine(unique, '重复实例 ID'),
 })
 const key = z.string().regex(/^[a-zA-Z][a-zA-Z0-9_-]*$/)
 export const gameSchema = z
@@ -69,11 +80,22 @@ export const gameSchema = z
     const report = (path, message) => ctx.addIssue({ code: 'custom', path, message })
     if (!Object.hasOwn(scenes, entryScene)) report(['entryScene'], '入口场景不存在')
     for (const name of Object.keys(models)) if (primitives[name]) report(['models', name], '模型与图元重名')
-    for (const [name, s] of Object.entries(scenes))
-      s.objects.forEach(({ model }, i) => {
+    for (const [name, s] of Object.entries(scenes)) {
+      const nodes = new Map(s.objects.map((o) => [o.id, o]))
+      s.objects.forEach(({ model, id, parent }, i) => {
+        const seen = new Set([id])
+        while (parent) {
+          if (seen.has(parent) || !nodes.get(parent)?.group) {
+            report(['scenes', name, 'objects', i, 'parent'], '父分组不存在或形成循环')
+            break
+          }
+          seen.add(parent)
+          parent = nodes.get(parent).parent
+        }
         if (model && !Object.hasOwn(models, model))
           report(['scenes', name, 'objects', i, 'model'], '模型不存在')
       })
+    }
   })
   .describe('游戏配置，模型由一层图元组成。场景可引用模型或直接使用图元。')
 export const game = gameSchema.parse(seed)
