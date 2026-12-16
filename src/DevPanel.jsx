@@ -1,9 +1,10 @@
+import { Sliders } from './Controls'
+import { AssetPanel } from './AssetPanel'
 import { subjects } from './inspect'
 import { ScenePanel } from './ScenePanel'
 import { materials } from './materials'
 import { useState } from 'preact/hooks'
 import {
-  shapeControls,
   multipliers,
   cameraControls,
   inkControls,
@@ -29,24 +30,6 @@ export function Metrics({ metrics, continuous }) {
       </span>
     </div>
   )
-}
-
-function Sliders({ items, params, adjust }) {
-  return items.map(([key, label, min, max, step = 0.01]) => (
-    <label key={key}>
-      {label}
-      <input
-        type="range"
-        aria-label={label}
-        min={min}
-        max={max}
-        step={step}
-        value={params[key]}
-        onInput={(e) => adjust(key, +e.currentTarget.value)}
-      />
-      <output>{params[key].toFixed(step === 2 ? 0 : 2)}</output>
-    </label>
-  ))
 }
 
 function MaterialControls({ params, update }) {
@@ -126,14 +109,14 @@ export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
   return (
     <aside id="tools" aria-label="开发工具">
       <nav>
-        {['视图', '场景', '环境', '形制', '笔墨', '材质', '性能'].map((name) => (
+        {['视图', '场景', '资产', '环境', '笔墨', '材质', '性能'].map((name) => (
           <button key={name} aria-pressed={tab === name} onClick={() => select(name)}>
             {name}
           </button>
         ))}
       </nav>
       <section key={tab}>
-        {tab === '场景' && <ScenePanel {...editor} />}
+        {tab === '场景' && <ScenePanel {...editor} browse={() => select('资产')} />}
         {tab === '视图' && (
           <>
             <div class="inspect-row">
@@ -187,8 +170,21 @@ export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
           </>
         )}
         {tab === '环境' && <Environment {...{ params, update }} />}
-        {tab === '形制' && <Sliders items={shapeControls} {...{ params, adjust }} />}
-        {tab === '笔墨' && <Sliders items={inkControls} {...{ params, adjust }} />}
+        {tab === '资产' && (
+          <AssetPanel
+            {...editor}
+            add={(asset) => {
+              editor.add(asset)
+              select('场景')
+            }}
+          />
+        )}
+        {tab === '笔墨' && (
+          <>
+            <small>全局笔墨 · 各材质在此基础上乘以各自倍率</small>
+            <Sliders items={inkControls} {...{ params, adjust }} />
+          </>
+        )}
         {tab === '材质' && <MaterialControls {...{ params, update }} />}
         {tab === '性能' && <Performance {...perf} />}
       </section>

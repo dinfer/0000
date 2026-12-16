@@ -14,7 +14,7 @@ main {
   display: flex;
   flex-direction: column;
   align-items: center;
-  --panel: min(39dvh, 296px);
+  --panel: min(48dvh, 374px);
 }
 canvas {
   width: 100% !important;
@@ -247,7 +247,7 @@ nav button {
   flex: 1;
 }
 .toolbar select {
-  max-width: 36%;
+  max-width: 100%;
 }
 .toolbar button {
   padding: 0 5px;
@@ -301,9 +301,6 @@ nav button {
   }
 }
 @media (max-height: 680px) {
-  main:has(.scene) {
-    --panel: 265px;
-  }
   section:has(.scene) {
     padding: 5px 6px;
   }
@@ -364,14 +361,14 @@ nav button {
 nav {
   gap: 2px;
 }
-.anchor.tool-3 b {
+.anchor.tool-rotation b {
   position: absolute;
   inset: -36px;
   border-radius: 50%;
   border: 2px solid #b23f2a;
   box-shadow: 0 0 0 1px #fff9e8;
 }
-.anchor.tool-3 b:after {
+.anchor.tool-rotation b:after {
   content: '';
   position: absolute;
   width: 14px;
@@ -382,8 +379,8 @@ nav {
   border-radius: 50%;
   box-shadow: 0 0 0 2px #fff9e8;
 }
-.anchor.tool-2:after,
-.anchor.tool-4:after {
+.anchor.tool-height:after,
+.anchor.tool-scale:after {
   content: '↕';
   position: absolute;
   left: 50%;
@@ -395,7 +392,7 @@ nav {
   padding: 3px 6px;
   color: white;
 }
-.anchor.tool-4:after {
+.anchor.tool-scale:after {
   content: '⤢';
 }
 .sky button:last-child {
@@ -406,7 +403,7 @@ nav {
 }
 @media (max-height: 680px) {
   main.editing {
-    --panel: 268px;
+    --panel: 50dvh;
   }
   section {
     padding: 4px 6px;
@@ -425,4 +422,104 @@ nav {
   .sky ~ label {
     height: 37px;
   }
+}
+.library input {
+  width: 100%;
+  height: 40px;
+  border: 1px solid #293a312e;
+  color: inherit;
+  font: inherit;
+  font-size: 16px;
+  padding: 0 10px;
+  background: #fffdf7;
+  border-radius: 9px;
+}
+.asset-row,
+.previewing,
+.hint {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.asset-row,
+.previewing {
+  border-top: 1px solid #293a311a;
+  padding: 4px 0;
+}
+.asset-row span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.asset-row small {
+  display: block;
+}
+.asset-row button:last-child,
+.download button[aria-pressed] {
+  background: #e7eae2;
+}
+.asset-row button[aria-pressed='true'],
+.download button[aria-pressed='true'],
+.previewing button {
+  color: #a34530;
+}
+.download button[aria-pressed] {
+  font-size: 12px;
+  min-height: 30px;
+}
+.adjust b {
+  width: 14px;
+  font: bold 14px monospace;
+}
+.scene .adjust button {
+  min-height: 34px;
+  width: 34px;
+}
+.scene output {
+  width: 58px;
+}
+.scene .adjust input {
+  margin: 0;
+}
+.scene .download {
+  padding-top: 3px;
+}
+.library .axes {
+  margin: 4px 0;
+}
+@media (max-height: 740px) {
+  .scene button,
+  .scene select,
+  .scene .adjust button {
+    min-height: 32px;
+    height: 32px;
+  }
+
+  aside:has(.scene) {
+    padding: 5px 8px;
+  }
+  aside:has(.scene) nav button {
+    min-height: 32px;
+  }
+  section:has(.scene) {
+    margin-top: 3px;
+    padding: 2px 4px;
+  }
+  .scene {
+    gap: 2px;
+  }
+  .scene .hint {
+    display: none;
+  }
+  .scene .download button {
+    padding: 0 6px;
+  }
+  .scene .download {
+    padding-top: 2px;
+  }
+}
+.download button[aria-pressed] {
+  padding: 0 7px;
+  color: #273d38;
 }

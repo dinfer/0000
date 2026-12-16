@@ -1,6 +1,6 @@
 import { useState, useReducer, useRef, useEffect, useMemo } from 'preact/hooks'
 import { historyFor, reduceHistory } from './history'
-import { loadScene, saveScene } from './sceneData'
+import { loadScene, saveScene, newInstance } from './sceneData'
 import { view, defaults } from './settings'
 import { inspectionInstance, inspectionView } from './inspect'
 
@@ -16,7 +16,7 @@ export function useEditor(open, tab) {
   const [history, dispatch] = useReducer(reduceHistory, null, () => historyFor(loadScene()))
   const { scene, selected } = history
   const [saved, status] = useState(false)
-  const [axis, switchAxis] = useState(0)
+  const [axis, switchAxis] = useState('position')
   const [subject, show] = useState(requestedSubject)
   const [detail, setDetail] = useState(() => inspectionView(subject))
   const [play, setPlay] = useState(null)
@@ -55,6 +55,12 @@ export function useEditor(open, tab) {
     : open
       ? move
       : (next) => setPlay((p) => next(p ?? cameraOf(scene.params)))
+  function add(asset, source) {
+    const item = newInstance(scene.instances, asset, source)
+    edit((list) => [...list, item], item.id)
+    if (asset === 'residence' && scene.instances.length) move((p) => ({ ...p, zoom: 0.56 }))
+    switchAxis('position')
+  }
   const inspect = (key) => {
     window.history.replaceState(
       null,
@@ -95,6 +101,7 @@ export function useEditor(open, tab) {
     choose,
     edit,
     modify,
+    add,
     saved,
     axis,
     switchAxis,

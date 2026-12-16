@@ -24,7 +24,10 @@ export function reduceHistory(state, action) {
       const selected = action.selected ?? state.selected
       return {
         scene,
-        selected: scene.instances.some((o) => o.id === selected) ? selected : scene.instances[0]?.id,
+        selected:
+          selected == null || scene.instances.some((o) => o.id === selected)
+            ? selected
+            : scene.instances[0]?.id,
         past: group ? past : [...past.slice(-59), snapshot(state)],
         future: [],
         gesture: action.gesture,

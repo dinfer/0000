@@ -5,7 +5,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
 
 function bindGestures(el, scene, editor) {
   const set = (fn) => editor.current.navigate(fn)
-  let handle, center
+  let handle, center, blank
   let drag,
     pinch = false
   const touches = new Map()
@@ -17,24 +17,37 @@ function bindGestures(el, scene, editor) {
     el.setPointerCapture(e.pointerId)
     touches.set(e.pointerId, e)
     pinch = touches.size > 1
+    blank = null
     drag = null
-    handle = 0
+    handle = 'position'
     const { editing, choose, selected, marker } = editor.current
     if (editing && !pinch) {
       const rect = marker?.getBoundingClientRect()
       center = rect && [rect.left + rect.width / 2, rect.top + rect.height / 2]
       const distance = center ? Math.hypot(e.clientX - center[0], e.clientY - center[1]) : Infinity
-      const onMarker = distance < (editor.current.axis === 3 ? 55 : editor.current.axis >= 2 ? 49 : 22)
-      if (onMarker && (editor.current.axis !== 3 || distance > 16)) handle = editor.current.axis
+      const onMarker =
+        distance <
+        (editor.current.axis === 'rotation'
+          ? 55
+          : ['height', 'scale'].includes(editor.current.axis)
+            ? 49
+            : 22)
+      if (onMarker && (editor.current.axis !== 'rotation' || distance > 16)) handle = editor.current.axis
       const id = onMarker ? selected : scene.current.pick(e.clientX, e.clientY)
+      if (!id) blank = e
       if (id) {
         choose(id)
         drag = id
       }
     }
   }
+  el.onpointerup = (e) => {
+    if (blank && blank.pointerId === e.pointerId && editor.current.editing) editor.current.choose(undefined)
+    blank = null
+  }
   el.onlostpointercapture = (e) => touches.delete(e.pointerId)
   el.onpointermove = (e) => {
+    if (blank && Math.hypot(e.clientX - blank.clientX, e.clientY - blank.clientY) > 5) blank = null
     const old = touches.get(e.pointerId)
     if (!old) return
     const before = touches.size === 2 && distance()
@@ -66,23 +79,24 @@ function bindGestures(el, scene, editor) {
       )
       const up = old.clientY - e.clientY
       const angle = (pt) => Math.atan2(pt.clientY - center[1], pt.clientX - center[0])
-      const turn = handle === 3 ? angle(e) - angle(old) : 0
+      const turn = handle === 'rotation' ? angle(e) - angle(old) : 0
       const axis = handle
       modify(drag, (o) => {
-        if (axis === 3) {
+        if (axis === 'rotation') {
           const a = (o.rotation?.[1] ?? 0) - turn
           return {
             ...o,
             rotation: [o.rotation?.[0] ?? 0, Math.atan2(Math.sin(a), Math.cos(a)), o.rotation?.[2] ?? 0],
           }
         }
-        if (axis === 4) {
+        if (axis === 'scale') {
           const scale = o.scale ?? [1, 1, 1]
-          const ratio = clamp(scale[1] * Math.exp(up / 120), 0.1, 3) / scale[1]
+          const ratio = clamp(Math.exp(up / 120), 0.1 / Math.min(...scale), 3 / Math.max(...scale))
           return { ...o, scale: scale.map((v) => v * ratio) }
         }
         const [x, y, z] = o.position
-        if (axis === 2) return { ...o, position: [x, clamp(y + up / scene.current.pixelsPerMetre, -3, 8), z] }
+        if (axis === 'height')
+          return { ...o, position: [x, clamp(y + up / scene.current.pixelsPerMetre, -20, 20), z] }
         return { ...o, position: [clamp(x + dx, -20, 20), y, clamp(z + dz, -20, 20)] }
       })
     } else if (touches.size === 1 && !pinch) {
@@ -96,6 +110,7 @@ function bindGestures(el, scene, editor) {
   el.onwheel = (e) => set((p) => ({ ...p, zoom: clamp(p.zoom * Math.exp(-e.deltaY * 0.001), 0.56, 2.35) }))
 
   return () => {
+    el.onpointerup = null
     el.onpointerdown = el.onpointermove = el.onlostpointercapture = el.onwheel = null
   }
 }
@@ -144,7 +159,7 @@ export function Viewport({
       <canvas ref={canvas} aria-label="江南民居，拖动旋转，双指缩放" />
       {editing && selected && (
         <i class={'anchor tool-' + axis} ref={marker} aria-hidden="true">
-          {axis === 3 && (
+          {axis === 'rotation' && (
             <b
               style={{
                 transform:
