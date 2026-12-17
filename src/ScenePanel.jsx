@@ -3,7 +3,7 @@ import { SceneTree, SpecialNode, title } from './SceneTree'
 import { reparent } from './hierarchy'
 import { Choices, Sliders, Section, Search } from './Controls'
 import { properties } from './inspector'
-import { TransformFields } from './TransformFields'
+import { ScaleLock, TransformFields } from './TransformFields'
 function Parameters({ object, modify, scene, set }) {
   const { shared, items, defaults } = properties(object.asset)
   if (!items.length) return <p>此对象仅支持变换</p>
@@ -111,9 +111,10 @@ function Inspector(props) {
       <small>{tips[axis]}</small>
       <div>
         {['position', 'rotation', 'scale'].map((field) => (
-          <TransformFields key={field} object={item} {...{ field, modify, locked, toggle }} />
+          <TransformFields key={field} object={item} {...{ field, modify, locked }} />
         ))}
       </div>
+      <ScaleLock {...{ locked, toggle }} />
       {item.group ? (
         <Section title="组内对象" hint="点选子项进入编辑 · 变换使用父组局部坐标">
           <label>

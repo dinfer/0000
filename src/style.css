@@ -380,8 +380,7 @@ nav button {
 }
 .section + .section,
 .download,
-.node,
-summary {
+.node {
   border-top: var(--line);
 }
 .section-title button {
@@ -401,11 +400,6 @@ summary {
 .node small {
   overflow-wrap: anywhere;
   max-width: 34%;
-}
-summary {
-  cursor: pointer;
-  line-height: 36px;
-  padding-left: 6px;
 }
 .branch {
   margin-left: 16px;
@@ -429,20 +423,36 @@ summary {
   margin-bottom: 5px;
 }
 .field-title {
-  padding: 0;
-  font-size: 13px;
-}
-span.field-title {
   align-self: center;
   text-align: center;
-  color: inherit;
-  cursor: default;
+  font-size: 13px;
 }
-.field-title small {
-  display: block;
+.scene-settings,
+.scale-lock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.field-title[aria-pressed='true'] {
+.scene-settings small {
+  margin-right: auto;
+}
+.scene-settings button,
+.scale-lock button {
+  background: #384b400a;
+  font-size: 13px;
+}
+.scale-lock button {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.scale-lock button[aria-pressed='true'] {
   background: var(--soft);
+  color: #234b3c;
+  font-weight: 600;
+}
+.scale-lock small {
+  margin-left: auto;
 }
 .vector {
   gap: 4px;
@@ -533,4 +543,10 @@ span.field-title {
     padding-inline: 3px;
     font-size: 13px;
   }
+}
+.scene:has(.scale-lock) {
+  gap: 3px;
+}
+.scale-lock button {
+  min-height: 31px;
 }

@@ -1,5 +1,6 @@
 import { game } from './config/game.js'
 import { primitives } from './config/primitives.js'
+import { paintCoordinates } from './paintCoordinates.js'
 import { batch } from './batch.js'
 
 // The legacy shape panel edits the first roof and its matching gables.
@@ -47,6 +48,7 @@ export function createAssetCache() {
       const shape = { ...overrides[asset], ...params }
       const key = JSON.stringify([asset, shape])
       const geometry = active.get(key) ?? cache.get(key) ?? build(asset, shape)
+      geometry.paintCoord ??= paintCoordinates(geometry)
       active.set(key, geometry)
       return { instance, geometry }
     })

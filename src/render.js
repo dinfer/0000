@@ -3,7 +3,7 @@ import { fit } from './inspect'
 import { environmentDefaults } from './settings'
 import { Camera, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
 import { createMeshes } from './sceneMeshes'
-import { materials, materialCount, paintTable } from './materials'
+import { materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
 
 import { createEnvironment } from './environment'
@@ -63,14 +63,17 @@ export function createScene(canvas, report) {
     uniforms,
     cullFace: null,
     vertex: `#version 300 es
-    uniform mat4 modelViewMatrix,projectionMatrix,modelMatrix,viewMatrix;
+    uniform mat4 modelViewMatrix,projectionMatrix,viewMatrix;
     uniform mat3 normalMatrix;
     in vec3 position,normal;
-    in vec4 pigment;
+    in vec4 pigment,paintCoord;
     flat out int material;
     out vec3 p,N,color;
+    out vec2 uv;
     void main(){
-      p=(modelMatrix*vec4(position,1.)).xyz; N=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
+      p=paintCoord.xyz;
+      uv=paintCoord.w==1. ? p.xz : paintCoord.w==0. ? p.zy : p.xy;
+      N=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
       gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`,
     fragment: `#version 300 es
@@ -78,6 +81,7 @@ export function createScene(canvas, report) {
     uniform sampler2D grain;
     uniform float mode,light,selectedMesh;
     in vec3 p,N,color;
+    in vec2 uv;
     flat in int material;
     uniform vec3 paints[${materialCount}];
     uniform mat4 viewMatrix;
@@ -85,8 +89,6 @@ export function createScene(canvas, report) {
     layout(location=1) out vec4 brush;
     float noise(vec2 uv){return texture(grain,uv/256.).r-.5;}
     void main(){
-      // Project tile washes from above so the roof slope cannot collapse a UV axis.
-      vec2 uv=material==${materials.tile.id} ? p.xz : p.xy+p.z*vec2(.97,.24);
       float f=noise(uv*2.)*.11+noise(uv*5.)*.092+noise(uv*19.)*.081;
       float shade=.77+.19*N.z+.16*abs(N.y)-.08*N.x;
       vec3 c=color*shade;

@@ -11,9 +11,9 @@ export function createGizmo(gl, stats) {
   const color = { value: null }
   const program = new Program(gl, {
     uniforms: { color },
-    cullFace: null,
-    depthTest: false,
-    depthWrite: false,
+    cullFace: gl.BACK,
+    depthTest: true,
+    depthWrite: true,
     vertex: `#version 300 es
  in vec3 position,normal;
  uniform mat4 projectionMatrix,modelViewMatrix;
@@ -25,7 +25,7 @@ export function createGizmo(gl, stats) {
  in vec3 n;
  uniform vec3 color;
  out vec4 frag;
- void main(){float k=abs(normalize(n).z);frag=vec4(color*(.72+.36*k)+.12*pow(k,8.),1.);}`,
+ void main(){float k=max(dot(normalize(n),normalize(vec3(-.35,.55,.8))),0.);frag=vec4(color*(.72+.36*k)+.12*pow(k,8.),1.);}`,
   })
   function part(geometry, tint) {
     const mesh = stats.track(new Mesh(gl, { geometry, program, frustumCulled: false }))
@@ -105,6 +105,9 @@ export function createGizmo(gl, stats) {
       handles[0].cube.scale.set(1)
     }
     projection = { center, vectors, mode, ppm }
+    // Keep the watercolor result, discard scene depth, then depth-test the handles together.
+    renderer.setDepthMask(true)
+    gl.clear(gl.DEPTH_BUFFER_BIT)
     renderer.render({ scene: root, camera, clear: false, sort: false })
   }
   return {

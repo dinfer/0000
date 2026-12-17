@@ -71,24 +71,35 @@ export function NumberField({ label, name, value, step, unit, onChange, positive
   )
 }
 
-export function TransformFields({ object, field, modify, locked, toggle }) {
+export function ScaleLock({ locked, toggle }) {
+  return (
+    <div class="scale-lock">
+      <button aria-label="锁定缩放比例" aria-pressed={locked} onClick={() => toggle(!locked)}>
+        <svg
+          width="17"
+          height="17"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M10 7H7a5 5 0 0 0 0 10h3M14 7h3a5 5 0 0 1 0 10h-3" />
+          <path d={locked ? 'M7 12h10' : 'M8 12h1m6 0h1M14 3l-4 18'} />
+        </svg>
+        锁定比例
+      </button>
+      <small>{locked ? '改一轴数值，三轴等比缩放' : '只改当前轴的数值'}</small>
+    </div>
+  )
+}
+export function TransformFields({ object, field, modify, locked }) {
   const { name, unit, step } = transforms[field]
   return (
     <>
       <div class="transform-row">
-        {field === 'scale' ? (
-          <button
-            class="field-title"
-            aria-label="锁定缩放比例"
-            aria-pressed={locked}
-            onClick={() => toggle(!locked)}
-          >
-            {name}
-            <small>{locked ? '联动' : '独立'}</small>
-          </button>
-        ) : (
-          <span class="field-title">{name}</span>
-        )}
+        <span class="field-title">{name}</span>
         <div class="vector" key={object.id + ':' + field}>
           {vectorOf(object, field).map((value, i) => (
             <NumberField

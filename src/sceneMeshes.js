@@ -12,6 +12,7 @@ export function createMeshes(gl, program, stats) {
   function geometry(data) {
     return new Geometry(gl, {
       position: { size: 3, data: data.position },
+      paintCoord: { size: 4, data: data.paintCoord },
       normal: { size: 3, data: data.normal },
       pigment: { size: 4, type: gl.UNSIGNED_BYTE, normalized: true, data: data.pigment },
     })

@@ -40,7 +40,9 @@ export function SceneTree({ query, search, closed, fold, tree, choose, add, brow
     )
   }
   const rows = tree.roots.map(row).filter(Boolean)
-  const environment = [mountains, sun].filter((key) => matches('环境 ' + key.description))
+  const settings = [camera, mountains, sun].filter((key) =>
+    matches('场景设置 ' + (key === camera ? '' : '环境 ') + key.description),
+  )
   return (
     <>
       <div class="toolbar">
@@ -49,26 +51,19 @@ export function SceneTree({ query, search, closed, fold, tree, choose, add, brow
         <button onClick={browse}>＋ 资产</button>
       </div>
       <Search label="搜索场景" value={query} change={search} />
+      {!!settings.length && (
+        <div class="scene-settings" role="group" aria-label="场景设置">
+          <small>场景设置</small>
+          {settings.map((key) => (
+            <button key={key.description} onClick={() => choose(key)}>
+              {key.description}
+            </button>
+          ))}
+        </div>
+      )}
       <div class="tree">
-        {matches('游戏相机') && (
-          <div class="node">
-            <button onClick={() => choose(camera)}>游戏相机</button>
-          </div>
-        )}
-        {!!environment.length && (
-          <details open>
-            <summary>环境</summary>
-            <div class="branch">
-              {environment.map((key) => (
-                <div class="node" key={key.description}>
-                  <button onClick={() => choose(key)}>{key.description}</button>
-                </div>
-              ))}
-            </div>
-          </details>
-        )}
         {rows}
-        {!rows.length && !environment.length && !matches('游戏相机') && <small>没有匹配的节点</small>}
+        {!rows.length && !settings.length && <small>没有匹配的节点</small>}
       </div>
       <div class="download">
         <small>{saved ? '已保存到本机' : '未保存'}</small>
@@ -93,7 +88,7 @@ export function SpecialNode({ selected, choose, scene, set, applyCamera, recallC
   return (
     <>
       <button class="backlink" onClick={() => choose(null)}>
-        ‹ 场景树{selected !== camera && ' / 环境'}
+        ‹ 场景树 / 场景设置
       </button>
       {selected === camera ? (
         <Section title="游戏相机" hint="在画面中调整编辑视角，再保存为游戏机位。">
@@ -108,7 +103,11 @@ export function SpecialNode({ selected, choose, scene, set, applyCamera, recallC
       ) : (
         <Section
           title={selected.description}
-          hint="仅水墨模式显示 · 调节时切换到水墨"
+          hint={
+            selected === sun
+              ? '调整落日的高度、方位和大小 · 仅水墨模式显示'
+              : '调整整片山景的高度、起伏和浓度 · 仅水墨模式显示'
+          }
           reset={() => {
             const initial = editorScene().params
             set((p) => ({ ...p, ...Object.fromEntries(items.map(([k]) => [k, initial[k]])) }))

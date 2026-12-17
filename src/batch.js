@@ -15,6 +15,8 @@ export function batch(parts) {
   const position = new Float32Array(length),
     normal = new Float32Array(length),
     pigment = new Uint8Array((length / 3) * 4)
+  // Only scene batches have paint coordinates. Model assembly precedes projection.
+  const paintCoord = parts[0]?.geometry.paintCoord ? new Float32Array(pigment.length) : undefined
   let offset = 0
   const transform = new Transform(),
     v = new Vec3(),
@@ -22,6 +24,7 @@ export function batch(parts) {
   for (const { geometry, instance } of parts) {
     const p = geometry.position,
       n = geometry.normal
+    paintCoord?.set(geometry.paintCoord, (offset / 3) * 4)
     pigment.set(geometry.pigment, (offset / 3) * 4)
     if (
       !instance.matrix &&
@@ -46,5 +49,5 @@ export function batch(parts) {
     }
     offset += p.length
   }
-  return { position, normal, pigment }
+  return { position, normal, pigment, paintCoord }
 }
