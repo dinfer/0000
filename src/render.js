@@ -3,7 +3,7 @@ import { fit } from './inspect'
 import { environmentDefaults } from './settings'
 import { Camera, Mesh, Renderer, RenderTarget, Program, Texture, Triangle } from 'ogl'
 import { createMeshes } from './sceneMeshes'
-import { materialCount, paintTable } from './materials'
+import { materials, materialCount, paintTable } from './materials'
 import fragment from './paint.frag?raw'
 
 import { createEnvironment } from './environment'
@@ -49,7 +49,7 @@ export function createScene(canvas, report) {
     geometry: new Triangle(gl),
     program: new Program(gl, {
       uniforms,
-      fragment: fragment.replace('MATERIAL_COUNT', materialCount),
+      fragment: fragment.replace('MATERIAL_COUNT', materialCount).replaceAll('BARK_ID', materials.bark.id),
       depthTest: false,
       depthWrite: false,
       vertex: `#version 300 es
@@ -114,7 +114,6 @@ export function createScene(canvas, report) {
   function draw(now) {
     frame = 0
     const { yaw, tilt, zoom, instances } = settings
-    models.update(settings)
     uniforms.treeBase.value = instances.find((o) => o.asset === 'bareTree')?.position ?? [100, 0, 100]
     if (settings.materials !== appliedMaterials) {
       appliedMaterials = settings.materials
@@ -130,12 +129,12 @@ export function createScene(canvas, report) {
     let targetPoint = [settings.centerX, settings.centerY, settings.centerZ]
     let span = Math.min(w / 1.28, h / 1.42) * zoom
     if (settings.inspect) {
-      const geometry = models.root.children[0].geometry
-      if (!geometry.bounds) geometry.computeBoundingBox()
-      targetPoint = geometry.bounds.center
-      span = 10 * fit(geometry.bounds, w, h, settings) * zoom
+      const bounds = models.inspectBounds(settings)
+      targetPoint = bounds.center
+      span = 10 * fit(bounds, w, h, settings) * zoom
     }
     pixelsPerMetre = span / 10
+    const detail = models.update(settings, pixelsPerMetre)
     const x = (w * 5) / span,
       y = (h * 5) / span
     camera.orthographic({ left: -x, right: x, bottom: -y, top: y })
@@ -157,7 +156,7 @@ export function createScene(canvas, report) {
     const selected = settings.editing && instances.find((o) => o.id === settings.selected)
     if (selected) gizmo ??= createGizmo(gl, stats)
     gizmo?.draw(renderer, camera, selected, settings.axis, pixelsPerMetre)
-    stats.end(now, settings.continuous)
+    stats.end(now, settings.continuous, detail)
     if (settings.continuous) frame = requestAnimationFrame(draw)
   }
   return {

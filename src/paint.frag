@@ -23,13 +23,17 @@ void main(){
   float mask=float(id!=0);
   vec2 delta=(brush.xy-.5)*mask;
   float dust=(brush.z-.5)*mask*paint.z;
+  // At high zoom a detached outline can appear across the narrowest twigs.
+  float edgeRadius=max(1.,scale*.0015);
+  if(id==0||id==BARK_ID)edgeRadius=min(1.25,edgeRadius);
+  if(id==BARK_ID)amount=min(amount,250./max(scale,1.));
   vec2 q=uv+(painted ? delta*amount*scale*.004*px : vec2(0.));
   vec4 a=texture(scene,q);
   float edge=0.;
   vec3 bleed=vec3(0.);
   for(int i=0;i<4;i++){
     vec2 dir=vec2(i==0?1.:i==1?-1.:0.,i==2?1.:i==3?-1.:0.);
-    vec4 b=texture(scene,q+dir*px*max(1.,scale*.0015));
+    vec4 b=texture(scene,q+dir*px*edgeRadius);
     edge=max(edge,abs(a.a-b.a)*3.+abs(value(a.rgb-b.rgb))*.87*max(a.a,b.a));
     if(painted) bleed+=texture(scene,q+dir*(.002+amount*.006)*scale*px).rgb*.25;
   }

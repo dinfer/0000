@@ -2,7 +2,7 @@ import { Vec3 } from 'ogl'
 import { materialIds } from '../config/materialIds.js'
 const { cos, sin, abs, PI } = Math
 
-export function generate(generator, params) {
+export function generate(generator, params, lod = 0) {
   const positions = [],
     normals = [],
     colors = []
@@ -56,7 +56,7 @@ export function generate(generator, params) {
 
     return { box, face, stroke }
   }
-  generator(use, params)
+  generator(use, params, lod)
   return {
     position: new Float32Array(positions),
     normal: new Float32Array(normals),

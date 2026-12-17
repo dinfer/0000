@@ -1,14 +1,34 @@
 import { Geometry, Mesh, Transform, Raycast } from 'ogl'
 import { createAssetCache } from './assets'
+import { boundsOf, createLodSelector } from './lod.js'
 import { batch, applyTRS } from './batch'
 
 // Share prototypes while arranging objects. Rebuild the static batch on leaving the editor.
 export function createMeshes(gl, program, stats) {
   const root = new Transform()
   const resolve = createAssetCache()
+  const selectLevels = createLodSelector()
+  let previewKey, previewBounds, summary
+  function overrides({ lift, pitch, tiles, inspect }) {
+    return {
+      residence: { lift, pitch, tiles },
+      ...(inspect && { roof: { lift, pitch, tiles }, walls: { lift, pitch } }),
+    }
+  }
+  function inspectBounds(settings) {
+    const { inspect, lift, pitch, tiles, instances } = settings
+    const key = JSON.stringify([inspect, lift, pitch, tiles])
+    if (key !== previewKey) {
+      const [{ geometry, instance }] = resolve(instances, overrides(settings))
+      previewBounds = boundsOf(geometry.position)
+      previewBounds.center = previewBounds.center.map((v, i) => v + instance.position[i])
+      previewKey = key
+    }
+    return previewBounds
+  }
   const ray = new Raycast()
   let geometries = new Map()
-  let lastItems, lastKey
+  let lastItems, lastKey, lastInputs
   function geometry(data) {
     return new Geometry(gl, {
       position: { size: 3, data: data.position },
@@ -22,23 +42,52 @@ export function createMeshes(gl, program, stats) {
     for (const g of geometries.values()) g.remove()
     geometries.clear()
   }
-  function update({ instances: all, editing, lift, pitch, tiles, inspect, selected }) {
+  function update(settings, ppm) {
+    const { instances: all, editing, lift, pitch, tiles, selected } = settings
+    const inputs = [
+      editing,
+      lift,
+      pitch,
+      tiles,
+      settings.inspect,
+      selected,
+      ppm,
+      settings.yaw,
+      settings.tilt,
+      settings.lod,
+    ]
+    if (all === lastItems && inputs.every((value, i) => value === lastInputs[i])) return summary
+    lastInputs = inputs
     const instances = all.filter((o) => !o.group)
     if (!instances.length) {
       clear()
       lastItems = all
       lastKey = null
-      return
+      selectLevels([], ppm, settings)
+      summary = { counts: [0, 0, 0], faces: 0, bytes: 0 }
+      return summary
     }
-    const key = JSON.stringify([editing, lift, pitch, tiles, instances.map((o) => [o.id, o.asset, o.params])])
+    const levels = selectLevels(instances, ppm, settings)
+    const key = JSON.stringify([
+      levels,
+      editing,
+      lift,
+      pitch,
+      tiles,
+      instances.map((o) => [o.id, o.asset, o.params]),
+    ])
     if (key !== lastKey || (!editing && all !== lastItems)) {
       while (root.children.length) root.children[0].setParent(null)
-      const parts = resolve(instances, {
-        residence: { lift, pitch, tiles },
-        ...(inspect && { roof: { lift, pitch, tiles }, walls: { lift, pitch } }),
-      })
+      const parts = resolve(instances, overrides(settings), levels)
+      const counts = [0, 0, 0]
+      for (const level of levels) counts[level]++
       const sources = editing ? parts : [{ geometry: batch(parts) }]
       const active = new Set(sources.map((p) => p.geometry))
+      const faces = parts.reduce((n, p) => n + p.geometry.position.length / 9, 0)
+      let bytes = 0
+      for (const g of active)
+        bytes += g.position.byteLength + g.normal.byteLength + g.paintCoord.byteLength + g.pigment.byteLength
+      summary = { counts, faces, bytes }
       for (const [data, g] of geometries)
         if (!active.has(data)) {
           g.remove()
@@ -67,11 +116,12 @@ export function createMeshes(gl, program, stats) {
       })
     }
     lastItems = all
+    return summary
   }
   function pick(camera, point) {
     ray.castMouse(camera, point)
     return ray.intersectMeshes(root.children, { cullFace: false, includeUV: false, includeNormal: false })[0]
       ?.instanceId
   }
-  return { root, update, pick, dispose: clear }
+  return { root, inspectBounds, update, pick, dispose: clear }
 }

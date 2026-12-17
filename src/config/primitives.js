@@ -45,7 +45,7 @@ function add(type, name, handler, shape = {}, category = '建筑') {
     name,
     category,
     schema: z.strictObject(shape).describe(name + '图元参数'),
-    generate: (params) => generate(handler, params),
+    generate: (params, lod = 0) => generate(handler, params, lod),
   })
 }
 add('bareTree', '枯树', tree, { depth: slider('枝级', '主枝最大递归深度', 7, 2, 9, 1) }, '植被')
@@ -55,6 +55,6 @@ add('walls', '墙体', walls, { lift, pitch })
 add('foundation', '地基', foundation)
 add('frame', '木构', frame)
 add('openings', '门窗', openings)
-add('window', '单窗', (use) => openings(use, { part: 'window' }))
+add('window', '单窗', (use, params, lod) => openings(use, { part: 'window' }, lod))
 add('lantern', '灯笼', lantern)
 Object.freeze(primitives)

@@ -25,6 +25,48 @@ export function Metrics({ metrics, continuous }) {
   )
 }
 
+const previews = { 全景: '', 民居: 'residence', 枯树: 'bareTree', 草丛: 'tuft' }
+const levels = ['自动', '近景', '中景', '远景']
+function DetailPanel({ editor, metrics }) {
+  const { subject, inspect, params, setLod, navigate } = editor
+  const current = Object.keys(previews).find((name) => previews[name] === subject)
+  const detail = metrics?.detail
+  return (
+    <Section title={'细节层级 · ' + (subjects[subject] ?? '全景')} reset={() => setLod(-1)}>
+      <Choices options={Object.keys(previews)} value={current} change={(name) => inspect(previews[name])} />
+      <Choices
+        options={levels}
+        value={levels[params.lod + 1]}
+        change={(name) => setLod(levels.indexOf(name) - 1)}
+      />
+      <Sliders
+        items={cameraControls}
+        params={params}
+        adjust={(key, value) => navigate((p) => ({ ...p, [key]: value }))}
+      />
+      {detail && (
+        <div class="lod-summary">
+          <div>
+            {detail.counts.map((count, i) => (
+              <span key={i} data-active={count > 0}>
+                {levels[i + 1]} <b>{count}</b>
+              </span>
+            ))}
+          </div>
+          <div>
+            <span>
+              对象面数 <b>{detail.faces.toLocaleString()}</b>
+            </span>
+            <span>
+              顶点缓冲 <b>{(detail.bytes / 1048576).toFixed(2)} MiB</b>
+            </span>
+          </div>
+        </div>
+      )}
+      <small>自动按画面大小分档 · 手动切换保持机位，关闭 Dev 恢复自动</small>
+    </Section>
+  )
+}
 function Performance({ metrics, continuous, run, pinned, pin }) {
   return (
     <>
@@ -105,9 +147,13 @@ export function DevPanel({ open, tab, select, editor, params, set, ...perf }) {
         )}
         {tab === '渲染' && <Rendering {...{ editor, params, set }} />}
         {tab === '性能' && (
-          <Section title="性能统计">
-            <Performance {...perf} />
-          </Section>
+          <>
+            {' '}
+            <DetailPanel editor={editor} metrics={perf.metrics} />
+            <Section title="性能统计">
+              <Performance {...perf} />
+            </Section>
+          </>
         )}
       </section>
     </aside>

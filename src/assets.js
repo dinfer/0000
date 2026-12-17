@@ -23,17 +23,17 @@ export function editRoof(model, shape) {
   }
 }
 
-function build(asset, params) {
+function build(asset, params, lod) {
   const model = game.models[asset]
   if (!Object.hasOwn(game.models, asset)) {
     const def = primitives[asset]
-    return def.generate(def.schema.parse(params))
+    return def.generate(def.schema.parse(params), lod)
   }
   const { children } = asset === 'residence' ? editRoof(model, params) : model
   return batch(
     children.map((instance) => ({
       instance,
-      geometry: primitives[instance.primitive].generate(instance.params),
+      geometry: primitives[instance.primitive].generate(instance.params, lod),
     })),
   )
 }
@@ -41,15 +41,18 @@ function build(asset, params) {
 // Retain only prototypes used by the current batch, including while scrubbing sliders.
 export function createAssetCache() {
   let cache = new Map()
-  return (objects, overrides = {}) => {
+  return (objects, overrides = {}, levels = []) => {
     const active = new Map()
-    const parts = objects.map((instance) => {
+    const parts = objects.map((instance, i) => {
       const { asset, params } = instance
       const shape = { ...overrides[asset], ...params }
       const key = JSON.stringify([asset, shape])
-      const geometry = active.get(key) ?? cache.get(key) ?? build(asset, shape)
+      // Retain up to three lazily generated levels only for active shapes.
+      const variants = active.get(key) ?? cache.get(key) ?? []
+      const level = levels[i] ?? 0
+      const geometry = (variants[level] ??= build(asset, shape, level))
       geometry.paintCoord ??= paintCoordinates(geometry)
-      active.set(key, geometry)
+      active.set(key, variants)
       return { instance, geometry }
     })
     cache = active

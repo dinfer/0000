@@ -21,6 +21,7 @@ export function useEditor(open, tab) {
   const { scene, selected } = history
   const [saved, status] = useState(false)
   const [axis, switchAxis] = useState('place')
+  const [lod, setLod] = useState(-1)
   const [subject, show] = useState(requestedSubject)
   const [detail, setDetail] = useState(() => inspectionView(subject))
   const [play, setPlay] = useState(null)
@@ -49,8 +50,8 @@ export function useEditor(open, tab) {
   const game = useMemo(() => cameraOf(scene.params), [scene.params])
   const active = subject ? detail : open ? camera : (play ?? game)
   const params = useMemo(
-    () => ({ ...scene.params, ...active, inspect: subject }),
-    [scene.params, active, subject],
+    () => ({ ...scene.params, ...active, inspect: subject, lod: open ? lod : -1 }),
+    [scene.params, active, subject, open, lod],
   )
   const navigate = subject
     ? setDetail
@@ -110,6 +111,7 @@ export function useEditor(open, tab) {
   }, [camera])
   useEffect(() => {
     setPlay(null)
+    if (!open) setLod(-1)
   }, [open])
   return {
     scene,
@@ -134,6 +136,7 @@ export function useEditor(open, tab) {
     set,
     history,
     dispatch,
+    setLod,
     resetCamera: () => navigate(() => (subject ? inspectionView(subject) : view)),
     resetArt: () => set({ ...defaults, ...game }),
     atGameCamera: Object.keys(view).every((key) => camera[key] === game[key]),
