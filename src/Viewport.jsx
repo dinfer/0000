@@ -131,7 +131,7 @@ export function Viewport({
   }, [params, continuous, instances, editing, selected, axis])
   return (
     <>
-      <canvas ref={canvas} aria-label="江南民居，拖动旋转，双指缩放" />
+      <canvas ref={canvas} aria-label="江南街景，拖动旋转，双指缩放" />
       {error && <p role="alert">{error}</p>}
     </>
   )

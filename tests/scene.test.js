@@ -43,10 +43,10 @@ test('v1 phone drafts keep object transforms, roof, paint and game camera throug
   const store = new Map([['moju-scene-v1', old]])
   globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
   t.after(() => delete globalThis.localStorage)
-  const draft = loadScene()
-  saveScene(draft)
+  const draft = loadScene('village')
+  saveScene(draft, 'village')
   assert.equal(store.get('moju-scene-v1'), old)
-  const doc = toGame(loadScene())
+  const doc = toGame(loadScene('village'), 'village')
   assert.equal(doc.version, 2)
   assert.equal(doc.scenes.village.camera.zoom, 1.25)
   assert.deepEqual(doc.scenes.village.objects[1].rotation, [0, 0.7, 0])
@@ -56,4 +56,28 @@ test('v1 phone drafts keep object transforms, roof, paint and game camera throug
   assert.equal(get('roof').tiles, 26)
   assert.equal(get('walls').lift, 0.8)
   assert.equal(get('roof').lift, 0.8)
+})
+
+test('market and the previously published single house retain separate editable drafts', (t) => {
+  const store = new Map()
+  globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }
+  t.after(() => delete globalThis.localStorage)
+  const village = loadScene('village')
+  village.instances[0].position = [1, 2, 3]
+  const base = JSON.stringify({
+    ...game,
+    entryScene: 'village',
+    models: { residence: game.models.residence },
+    scenes: { village: game.scenes.village },
+  })
+  store.set('moju-game-v2', JSON.stringify({ base, scene: village }))
+  const market = loadScene('market')
+  const guest = market.instances.find((o) => o.asset === 'walker')
+  guest.params.canopyColor = 2
+  saveScene(market, 'market')
+  assert.deepEqual(loadScene('village'), village)
+  assert.deepEqual(loadScene('market'), market)
+  const doc = toGame(market, 'market')
+  assert.equal(doc.scenes.market.objects.find((o) => o.id === guest.id).params.canopyColor, 2)
+  assert.deepEqual(doc.scenes.village, game.scenes.village)
 })

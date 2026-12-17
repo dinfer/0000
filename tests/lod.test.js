@@ -79,3 +79,22 @@ test('geometry budgets, local bounds, base anchor and material channels', () => 
     }
   }
 })
+
+test('street props have finite local geometry within each LOD budget', () => {
+  const resolve = createAssetCache()
+  const budgets = {
+    teahouse: [4468, 2600, 1396],
+    gardenWall: [3044, 1628, 564],
+    walker: [350, 350, 186],
+    pine: [5790, 3510, 2250],
+    stall: [514, 514, 244],
+    swallows: [96, 96, 96],
+  }
+  for (const [asset, budget] of Object.entries(budgets)) {
+    for (const [lod, limit] of budget.entries()) {
+      const [{ geometry: g }] = resolve([{ asset }], {}, [lod])
+      assert.ok(g.position.length > 0 && g.position.length / 9 <= limit, asset)
+      for (const data of [g.position, g.normal, g.paintCoord]) assert.ok(data.every(Number.isFinite))
+    }
+  }
+})

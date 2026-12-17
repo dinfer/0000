@@ -15,7 +15,7 @@
       "$ref": "#/$defs/__schema7"
     },
     "scenes": {
-      "$ref": "#/$defs/__schema38"
+      "$ref": "#/$defs/__schema48"
     }
   },
   "required": [
@@ -418,6 +418,186 @@
             "primitive"
           ],
           "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "shopfront"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema38"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "gardenWall"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema39"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "walker"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema40"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "pine"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema43"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "stall"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema46"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "position": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "rotation": {
+              "$ref": "#/$defs/__schema13"
+            },
+            "scale": {
+              "$ref": "#/$defs/__schema16"
+            },
+            "primitive": {
+              "type": "string",
+              "const": "swallows"
+            },
+            "params": {
+              "default": {},
+              "$ref": "#/$defs/__schema47"
+            }
+          },
+          "required": [
+            "id",
+            "primitive"
+          ],
+          "additionalProperties": false
         }
       ]
     },
@@ -657,6 +837,77 @@
     },
     "__schema38": {
       "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "铺面图元参数"
+    },
+    "__schema39": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "院墙图元参数"
+    },
+    "__schema40": {
+      "type": "object",
+      "properties": {
+        "canopyColor": {
+          "$ref": "#/$defs/__schema41"
+        }
+      },
+      "additionalProperties": false,
+      "description": "执伞行人图元参数"
+    },
+    "__schema41": {
+      "default": 0,
+      "title": "伞色",
+      "description": "0 墨色，1 朱红，2 月白",
+      "step": 1,
+      "unit": "",
+      "$ref": "#/$defs/__schema42"
+    },
+    "__schema42": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "multipleOf": 1
+    },
+    "__schema43": {
+      "type": "object",
+      "properties": {
+        "spread": {
+          "$ref": "#/$defs/__schema44"
+        }
+      },
+      "additionalProperties": false,
+      "description": "山松图元参数"
+    },
+    "__schema44": {
+      "default": 1,
+      "title": "冠幅",
+      "description": "枝条伸展倍率",
+      "step": 0.01,
+      "unit": "",
+      "$ref": "#/$defs/__schema45"
+    },
+    "__schema45": {
+      "type": "number",
+      "minimum": 0.6,
+      "maximum": 1.45
+    },
+    "__schema46": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "果摊图元参数"
+    },
+    "__schema47": {
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false,
+      "description": "归燕图元参数"
+    },
+    "__schema48": {
+      "type": "object",
       "propertyNames": {
         "$ref": "#/$defs/__schema8"
       },
@@ -670,12 +921,12 @@
               "yaw": {
                 "default": 0.52,
                 "description": "水平角，弧度",
-                "$ref": "#/$defs/__schema39"
+                "$ref": "#/$defs/__schema49"
               },
               "tilt": {
                 "default": 0.24,
                 "description": "俯角，弧度",
-                "$ref": "#/$defs/__schema40"
+                "$ref": "#/$defs/__schema50"
               },
               "zoom": {
                 "default": 1,
@@ -683,7 +934,7 @@
                 "description": "正交相机倍率",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema41"
+                "$ref": "#/$defs/__schema51"
               },
               "centerX": {
                 "default": -0.93,
@@ -707,7 +958,7 @@
               "mode": {
                 "default": 3,
                 "description": "渲染模式索引",
-                "$ref": "#/$defs/__schema42"
+                "$ref": "#/$defs/__schema52"
               },
               "mountainY": {
                 "default": 0,
@@ -715,7 +966,7 @@
                 "description": "远山高度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema43"
+                "$ref": "#/$defs/__schema53"
               },
               "relief": {
                 "default": 1,
@@ -723,7 +974,7 @@
                 "description": "山形起伏倍率",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema44"
+                "$ref": "#/$defs/__schema54"
               },
               "spacing": {
                 "default": 0.8,
@@ -731,7 +982,7 @@
                 "description": "山层间隔",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema45"
+                "$ref": "#/$defs/__schema55"
               },
               "haze": {
                 "default": 0.8,
@@ -739,7 +990,7 @@
                 "description": "远山墨色浓度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema46"
+                "$ref": "#/$defs/__schema56"
               },
               "sunY": {
                 "default": 4.32,
@@ -747,7 +998,7 @@
                 "description": "太阳高度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema47"
+                "$ref": "#/$defs/__schema57"
               },
               "sunAngle": {
                 "default": 0.804,
@@ -755,7 +1006,7 @@
                 "description": "太阳水平角",
                 "step": 0.01,
                 "unit": "rad",
-                "$ref": "#/$defs/__schema48"
+                "$ref": "#/$defs/__schema58"
               },
               "sunSize": {
                 "default": 0.69,
@@ -763,7 +1014,7 @@
                 "description": "太阳尺寸",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema49"
+                "$ref": "#/$defs/__schema59"
               },
               "ink": {
                 "default": 0.86,
@@ -771,7 +1022,7 @@
                 "description": "全局描线强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema50"
+                "$ref": "#/$defs/__schema60"
               },
               "wet": {
                 "default": 0.63,
@@ -779,7 +1030,7 @@
                 "description": "全局晕染强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema51"
+                "$ref": "#/$defs/__schema61"
               },
               "paper": {
                 "default": 0.45,
@@ -787,7 +1038,7 @@
                 "description": "纸面颗粒强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema52"
+                "$ref": "#/$defs/__schema62"
               },
               "light": {
                 "default": 0.78,
@@ -795,7 +1046,7 @@
                 "description": "暖光强度",
                 "step": 0.01,
                 "unit": "",
-                "$ref": "#/$defs/__schema53"
+                "$ref": "#/$defs/__schema63"
               }
             },
             "additionalProperties": false
@@ -803,7 +1054,7 @@
           "objects": {
             "type": "array",
             "items": {
-              "$ref": "#/$defs/__schema54"
+              "$ref": "#/$defs/__schema64"
             }
           }
         },
@@ -813,80 +1064,80 @@
         "additionalProperties": false
       }
     },
-    "__schema39": {
+    "__schema49": {
       "type": "number"
     },
-    "__schema40": {
+    "__schema50": {
       "type": "number",
       "minimum": 0.02,
       "maximum": 1.2
     },
-    "__schema41": {
+    "__schema51": {
       "type": "number",
       "minimum": 0.56,
       "maximum": 2.35
     },
-    "__schema42": {
+    "__schema52": {
       "type": "integer",
       "minimum": 0,
       "maximum": 3
     },
-    "__schema43": {
+    "__schema53": {
       "type": "number",
       "minimum": -5,
       "maximum": 4
     },
-    "__schema44": {
+    "__schema54": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.6
     },
-    "__schema45": {
+    "__schema55": {
       "type": "number",
       "minimum": 0.1,
       "maximum": 2
     },
-    "__schema46": {
+    "__schema56": {
       "type": "number",
       "minimum": 0,
       "maximum": 1
     },
-    "__schema47": {
+    "__schema57": {
       "type": "number",
       "minimum": -3,
       "maximum": 7.5
     },
-    "__schema48": {
+    "__schema58": {
       "type": "number",
       "minimum": -3.14,
       "maximum": 3.14
     },
-    "__schema49": {
+    "__schema59": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.4
     },
-    "__schema50": {
+    "__schema60": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema51": {
+    "__schema61": {
       "type": "number",
       "minimum": 0,
       "maximum": 1.5
     },
-    "__schema52": {
+    "__schema62": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema53": {
+    "__schema63": {
       "type": "number",
       "minimum": 0,
       "maximum": 2
     },
-    "__schema54": {
+    "__schema64": {
       "anyOf": [
         {
           "type": "object",
@@ -904,7 +1155,7 @@
               "$ref": "#/$defs/__schema16"
             },
             "parent": {
-              "$ref": "#/$defs/__schema55"
+              "$ref": "#/$defs/__schema65"
             },
             "group": {
               "$ref": "#/$defs/__schema1"
@@ -932,7 +1183,7 @@
               "$ref": "#/$defs/__schema16"
             },
             "parent": {
-              "$ref": "#/$defs/__schema55"
+              "$ref": "#/$defs/__schema65"
             },
             "model": {
               "$ref": "#/$defs/__schema1"
@@ -962,7 +1213,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -995,7 +1246,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1028,7 +1279,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1061,7 +1312,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1094,7 +1345,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1127,7 +1378,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1160,7 +1411,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1193,7 +1444,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1226,7 +1477,7 @@
                   "$ref": "#/$defs/__schema16"
                 },
                 "parent": {
-                  "$ref": "#/$defs/__schema55"
+                  "$ref": "#/$defs/__schema65"
                 },
                 "primitive": {
                   "type": "string",
@@ -1242,12 +1493,210 @@
                 "primitive"
               ],
               "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "shopfront"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema38"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "gardenWall"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema39"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "walker"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema40"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "pine"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema43"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "stall"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema46"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "position": {
+                  "$ref": "#/$defs/__schema10"
+                },
+                "rotation": {
+                  "$ref": "#/$defs/__schema13"
+                },
+                "scale": {
+                  "$ref": "#/$defs/__schema16"
+                },
+                "parent": {
+                  "$ref": "#/$defs/__schema65"
+                },
+                "primitive": {
+                  "type": "string",
+                  "const": "swallows"
+                },
+                "params": {
+                  "default": {},
+                  "$ref": "#/$defs/__schema47"
+                }
+              },
+              "required": [
+                "id",
+                "primitive"
+              ],
+              "additionalProperties": false
             }
           ]
         }
       ]
     },
-    "__schema55": {
+    "__schema65": {
       "description": "父分组 ID，省略时位于根目录",
       "$ref": "#/$defs/__schema1"
     }

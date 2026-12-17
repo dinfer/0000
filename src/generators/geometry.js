@@ -48,7 +48,10 @@ export function generate(generator, params, lod = 0) {
       for (let i = 1; i <= sides; i++) {
         const next = point(a, r, i),
           end = point(b, s, i)
-        face(color, p, next, end, q)
+        // A cone starts with coincident vertices. Use its non-degenerate triangle
+        // for the normal instead of normalizing a zero vector at the lantern cap.
+        if (!r) face(color, next, end, q, p)
+        else face(color, p, next, end, q)
         p = next
         q = end
       }

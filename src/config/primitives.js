@@ -1,3 +1,4 @@
+import { shop, wall, walker, pine, stall, swallows } from '../generators/street.js'
 import * as z from 'zod'
 import { generate } from '../generators/geometry.js'
 import { tree, grass } from '../generators/vegetation.js'
@@ -57,4 +58,16 @@ add('frame', '木构', frame)
 add('openings', '门窗', openings)
 add('window', '单窗', (use, params, lod) => openings(use, { part: 'window' }, lod))
 add('lantern', '灯笼', lantern)
+add('shopfront', '铺面', shop)
+add('gardenWall', '院墙', wall)
+add(
+  'walker',
+  '执伞行人',
+  walker,
+  { canopyColor: slider('伞色', '0 墨色，1 朱红，2 月白', 0, 0, 2, 1) },
+  '街景',
+)
+add('pine', '山松', pine, { spread: slider('冠幅', '枝条伸展倍率', 1, 0.6, 1.45) }, '植被')
+add('stall', '果摊', stall, {}, '街景')
+add('swallows', '归燕', swallows, {}, '街景')
 Object.freeze(primitives)

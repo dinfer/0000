@@ -3,6 +3,8 @@
 // Use fixed reference sizes so switching geometry never feeds back into selection.
 const building = [7.52, 205, 145]
 const profiles = {
+  walker: [2.1, 66, 31],
+  pine: [5.5, 212, 87],
   bareTree: [6.25, 275, 128],
   tuft: [0.75, 34, 15],
   window: [1.62, 88, 40],

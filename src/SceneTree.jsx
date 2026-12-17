@@ -1,6 +1,6 @@
 import { Search, Section, Sliders } from './Controls'
 import { environmentControls } from './settings'
-import { editorScene, names, exportScene } from './sceneData'
+import { market, editorScene, names, exportScene } from './sceneData'
 
 export const camera = Symbol('游戏相机'),
   mountains = Symbol('远山'),
@@ -65,6 +65,9 @@ export function SceneTree({ query, search, closed, fold, tree, choose, add, brow
         {rows}
         {!rows.length && !settings.length && <small>没有匹配的节点</small>}
       </div>
+      <a class="backlink" href={market ? '?scene=village' : '?scene=market'}>
+        {market ? '切换至单栋习作' : '切换至雨巷街景'} · 独立草稿
+      </a>
       <div class="download">
         <small>{saved ? '已保存到本机' : '未保存'}</small>
         <button

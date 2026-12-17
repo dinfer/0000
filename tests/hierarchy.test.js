@@ -44,7 +44,7 @@ test('group duplicates remap children, export and schema enforce valid parent gr
   assert.equal(copies.length, 3)
   assert.equal(copies[2].parent, copies[1].id)
   const doc = toGame({ ...editorScene(), instances: [...items, ...copies] })
-  const objects = doc.scenes.village.objects
+  const objects = doc.scenes[doc.entryScene].objects
   assert.equal(objects[0].primitive, 'tuft')
   assert.equal(objects[1].parent, 'a')
   for (const parent of ['unknown', 'b', 'c', 'a']) {

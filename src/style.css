@@ -570,3 +570,9 @@ nav button {
 .lod-summary [data-active='true'] {
   color: var(--rust);
 }
+
+.scene a.backlink {
+  display: block;
+  padding: 12px 0;
+  font-size: 13px;
+}

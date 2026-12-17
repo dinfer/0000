@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "entryScene": "village",
+  "entryScene": "market",
   "materials": {
     "plaster": {
       "wet": 1,
@@ -73,6 +73,25 @@
           "position": [1.54, 0, 0]
         }
       ]
+    },
+    "teahouse": {
+      "name": "茶铺",
+      "children": [
+        {
+          "id": "shop",
+          "primitive": "shopfront"
+        },
+        {
+          "id": "lamp-1.56",
+          "primitive": "lantern",
+          "position": [-1.56, 0, 0]
+        },
+        {
+          "id": "lamp1.56",
+          "primitive": "lantern",
+          "position": [1.56, 0, 0]
+        }
+      ]
     }
   },
   "scenes": {
@@ -131,6 +150,395 @@
           "position": [-1.54, 0, 2.74],
           "scale": [0.54, 0.54, 1],
           "primitive": "tuft"
+        }
+      ]
+    },
+    "market": {
+      "camera": {
+        "yaw": -0.165,
+        "tilt": 0.415,
+        "zoom": 0.935,
+        "centerX": 0,
+        "centerY": 5.7,
+        "centerZ": 0
+      },
+      "render": {
+        "mountainY": 1.6,
+        "sunY": 6.8,
+        "sunAngle": -0.044,
+        "sunSize": 0.7,
+        "ink": 0.66,
+        "light": 1.2,
+        "haze": 0.73
+      },
+      "objects": [
+        {
+          "id": "east",
+          "group": "东街 · 茶肆"
+        },
+        {
+          "id": "tea",
+          "parent": "east",
+          "position": [2.89, 0, 10.9],
+          "model": "teahouse",
+          "rotation": [0, -1.09, 0],
+          "scale": [1.08, 1.08, 1.08]
+        },
+        {
+          "id": "inn",
+          "parent": "east",
+          "position": [5.35, 0, 1.35],
+          "model": "residence",
+          "rotation": [0, -1.15, 0],
+          "scale": [0.98, 1.12, 1]
+        },
+        {
+          "id": "wall1",
+          "parent": "east",
+          "position": [5, 0, -4.7],
+          "primitive": "gardenWall",
+          "rotation": [0, -1.48, 0]
+        },
+        {
+          "id": "elm",
+          "parent": "east",
+          "position": [4.5, 0, -6.1],
+          "primitive": "bareTree",
+          "rotation": [0, -0.24, 0],
+          "scale": [0.86, 0.86, 0.86]
+        },
+        {
+          "id": "shop2",
+          "parent": "east",
+          "position": [5.35, 0, -10],
+          "model": "teahouse",
+          "rotation": [0, -1.32, 0],
+          "scale": [0.82, 0.82, 0.82]
+        },
+        {
+          "id": "inn2",
+          "parent": "east",
+          "position": [6.8, 0, -15.4],
+          "model": "residence",
+          "rotation": [0, -0.66, 0],
+          "scale": [0.61, 0.65, 0.61]
+        },
+        {
+          "id": "wall2",
+          "parent": "east",
+          "position": [1.59, 0, 17.4],
+          "primitive": "gardenWall",
+          "rotation": [0, -1.42, 0],
+          "scale": [1.28, 1.28, 1.28]
+        },
+        {
+          "id": "vendor",
+          "parent": "east",
+          "position": [-0.52, 0, 16.6],
+          "primitive": "stall",
+          "rotation": [0, -0.99, 0],
+          "scale": [1.1, 1.1, 1.1]
+        },
+        {
+          "id": "close",
+          "parent": "east",
+          "position": [5.56, 0, 25],
+          "model": "residence",
+          "rotation": [0, -0.95, 0],
+          "scale": [1.12, 1.12, 1.12]
+        },
+        {
+          "id": "west",
+          "group": "西街 · 松院"
+        },
+        {
+          "id": "house2",
+          "parent": "west",
+          "position": [-5.8, 0, -1.45],
+          "model": "residence",
+          "rotation": [0, 0.84, 0],
+          "scale": [0.87, 0.9, 0.89]
+        },
+        {
+          "id": "westgate",
+          "parent": "west",
+          "position": [-4.51, 0, 4.7],
+          "primitive": "gardenWall",
+          "rotation": [0, 1.32, 0]
+        },
+        {
+          "id": "pine1",
+          "parent": "west",
+          "position": [-6.9, 0, 5.66],
+          "primitive": "pine",
+          "rotation": [0, -0.4, 0],
+          "scale": [0.83, 0.83, 0.83]
+        },
+        {
+          "id": "shop3",
+          "parent": "west",
+          "position": [-7, 0, -8],
+          "model": "teahouse",
+          "rotation": [0, 0.9, 0],
+          "scale": [1.03, 1.03, 1.03]
+        },
+        {
+          "id": "house3",
+          "parent": "west",
+          "position": [-4.6, 0, -13],
+          "model": "residence",
+          "rotation": [0, 0.57, 0],
+          "scale": [0.65, 0.69, 0.6]
+        },
+        {
+          "id": "farwall",
+          "parent": "west",
+          "position": [-1.66, 0, -14.3],
+          "primitive": "gardenWall",
+          "rotation": [0, -0.81, 0],
+          "scale": [0.84, 0.84, 0.84]
+        },
+        {
+          "id": "farPine",
+          "parent": "west",
+          "position": [-2.75, 0, -14],
+          "primitive": "pine",
+          "rotation": [0, 0.29, 0],
+          "scale": [0.69, 0.69, 0.69]
+        },
+        {
+          "id": "willow",
+          "parent": "west",
+          "position": [-3.2, 0, -9],
+          "primitive": "bareTree",
+          "rotation": [0, 0.76, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "wall3",
+          "parent": "west",
+          "position": [-8.56, 0, 19.3],
+          "primitive": "gardenWall",
+          "rotation": [0, 1.24, 0],
+          "scale": [1.32, 1.32, 1.32]
+        },
+        {
+          "id": "pine2",
+          "parent": "west",
+          "position": [-8.5, 0, 14.2],
+          "primitive": "pine",
+          "rotation": [0, 0.05, 0],
+          "scale": [1.04, 1.04, 1.04]
+        },
+        {
+          "id": "westgate2",
+          "parent": "west",
+          "position": [-6.06, 0, 11.4],
+          "primitive": "gardenWall",
+          "rotation": [0, 1.27, 0],
+          "scale": [1.27, 1.27, 1.27]
+        },
+        {
+          "id": "bough",
+          "parent": "west",
+          "position": [-9.8, 0, 21],
+          "primitive": "bareTree",
+          "rotation": [0, 0.1, 0],
+          "scale": [1.23, 1.23, 1.23]
+        },
+        {
+          "id": "north",
+          "group": "巷尾 · 远村"
+        },
+        {
+          "id": "distant0",
+          "parent": "north",
+          "position": [1.6, 0, -18],
+          "model": "residence",
+          "rotation": [0, 0.4, 0],
+          "scale": [0.46, 0.46, 0.46]
+        },
+        {
+          "id": "distant1",
+          "parent": "north",
+          "position": [-3.25, 0, -19],
+          "model": "residence",
+          "rotation": [0, -0.15, 0],
+          "scale": [0.51, 0.51, 0.51]
+        },
+        {
+          "id": "distant2",
+          "parent": "north",
+          "position": [8.5, 0, -20],
+          "model": "residence",
+          "rotation": [0, -0.51, 0],
+          "scale": [0.65, 0.65, 0.65]
+        },
+        {
+          "id": "distant3",
+          "parent": "north",
+          "position": [4.94, 0, -22],
+          "model": "residence",
+          "rotation": [0, -0.16, 0],
+          "scale": [0.53, 0.53, 0.53]
+        },
+        {
+          "id": "birds",
+          "parent": "north",
+          "position": [3.38, 10.2, -14],
+          "primitive": "swallows"
+        },
+        {
+          "id": "foot",
+          "group": "街巷 · 行人"
+        },
+        {
+          "id": "guest0",
+          "parent": "foot",
+          "position": [-3.69, 0, 21.18],
+          "primitive": "walker",
+          "rotation": [0, 2.65, 0],
+          "scale": [1.23, 1.23, 1.23],
+          "params": {
+            "canopyColor": 0
+          }
+        },
+        {
+          "id": "guest1",
+          "parent": "foot",
+          "position": [-3.94, 0, 12],
+          "primitive": "walker",
+          "rotation": [0, 0.41, 0],
+          "scale": [1.15, 1.15, 1.15],
+          "params": {
+            "canopyColor": 1
+          }
+        },
+        {
+          "id": "guest2",
+          "parent": "foot",
+          "position": [-2.43, 0, 5.16],
+          "primitive": "walker",
+          "rotation": [0, 2.4, 0],
+          "scale": [0.91, 0.91, 0.91],
+          "params": {
+            "canopyColor": 0
+          }
+        },
+        {
+          "id": "guest3",
+          "parent": "foot",
+          "position": [-1.08, 0, 2.28],
+          "primitive": "walker",
+          "rotation": [0, 2.55, 0],
+          "scale": [0.89, 0.89, 0.89],
+          "params": {
+            "canopyColor": 2
+          }
+        },
+        {
+          "id": "guest4",
+          "parent": "foot",
+          "position": [0.88, 0, -1.75],
+          "primitive": "walker",
+          "rotation": [0, 0.6, 0],
+          "scale": [0.77, 0.77, 0.77],
+          "params": {
+            "canopyColor": 0
+          }
+        },
+        {
+          "id": "guest5",
+          "parent": "foot",
+          "position": [0.16, 0, -8],
+          "primitive": "walker",
+          "rotation": [0, 2, 0],
+          "scale": [0.68, 0.68, 0.68],
+          "params": {
+            "canopyColor": 2
+          }
+        },
+        {
+          "id": "guest6",
+          "parent": "foot",
+          "position": [-0.6, 0, -10.69],
+          "primitive": "walker",
+          "rotation": [0, 2.56, 0],
+          "scale": [0.58, 0.58, 0.58],
+          "params": {
+            "canopyColor": 0
+          }
+        },
+        {
+          "id": "sprout0",
+          "parent": "foot",
+          "position": [-3.98, 0, 5],
+          "primitive": "tuft",
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout1",
+          "parent": "foot",
+          "position": [-3.9, 0, 4.4],
+          "primitive": "tuft",
+          "rotation": [0, 1, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout2",
+          "parent": "foot",
+          "position": [-4.55, 0, 6.5],
+          "primitive": "tuft",
+          "rotation": [0, 2, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout3",
+          "parent": "foot",
+          "position": [-4.6, 0, 6.72],
+          "primitive": "tuft",
+          "rotation": [0, 3, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout4",
+          "parent": "foot",
+          "position": [-4.6, 0, 7],
+          "primitive": "tuft",
+          "rotation": [0, 4, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout5",
+          "parent": "foot",
+          "position": [1.72, 0, 14.2],
+          "primitive": "tuft",
+          "rotation": [0, 5, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout6",
+          "parent": "foot",
+          "position": [1.26, 0, 14.85],
+          "primitive": "tuft",
+          "rotation": [0, 6, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout7",
+          "parent": "foot",
+          "position": [1.4, 0, 3.1],
+          "primitive": "tuft",
+          "rotation": [0, 7, 0],
+          "scale": [0.92, 0.92, 0.92]
+        },
+        {
+          "id": "sprout8",
+          "parent": "foot",
+          "position": [1.8, 0, 2.87],
+          "primitive": "tuft",
+          "rotation": [0, 8, 0],
+          "scale": [0.92, 0.92, 0.92]
         }
       ]
     }

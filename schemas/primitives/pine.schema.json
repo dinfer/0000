@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "spread": {
+      "$ref": "#/$defs/__schema0"
+    }
+  },
+  "additionalProperties": false,
+  "description": "山松图元参数",
+  "$defs": {
+    "__schema0": {
+      "default": 1,
+      "title": "冠幅",
+      "description": "枝条伸展倍率",
+      "step": 0.01,
+      "unit": "",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema1": {
+      "type": "number",
+      "minimum": 0.6,
+      "maximum": 1.45
+    }
+  }
+}

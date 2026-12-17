@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "canopyColor": {
+      "$ref": "#/$defs/__schema0"
+    }
+  },
+  "additionalProperties": false,
+  "description": "执伞行人图元参数",
+  "$defs": {
+    "__schema0": {
+      "default": 0,
+      "title": "伞色",
+      "description": "0 墨色，1 朱红，2 月白",
+      "step": 1,
+      "unit": "",
+      "$ref": "#/$defs/__schema1"
+    },
+    "__schema1": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2,
+      "multipleOf": 1
+    }
+  }
+}

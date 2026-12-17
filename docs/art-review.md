@@ -51,3 +51,10 @@
 
 - 模型：`#inspect=residence`、`#inspect=bareTree`、`#inspect=tuft`。
 - 模块：`#inspect=roof`、`#inspect=walls`、`#inspect=foundation`、`#inspect=frame`、`#inspect=openings`、`#inspect=window`、`#inspect=lantern`。
+
+## P3.1 雨巷街景
+
+- [x] [默认机位截图](market.jpg)取自 390 × 844、DPR 2 的 Chromium 软件 WebGL2。东街茶肆、西街松院、巷尾远村、街巷行人共 4 组、42 个可摆放对象。单看入口有 `#inspect=teahouse`、`#inspect=shopfront`、`#inspect=gardenWall`、`#inspect=stall`、`#inspect=walker`、`#inspect=pine`、`#inspect=swallows`。
+- [x] 街景用三层随视角转向的远山平面，消除环形轮廓。雾色随视深变化。地面墨影和灯笼暖色来自一张 512 × 512 的俯视纹理，使用对象世界矩阵随布局变动刷新。行人倒影用模糊色块表达。旧单栋习作仍是原来的环形远山和固定房屋阴影。
+- [x] 在 390 × 844 和 320 × 568 模拟中核对构图、半屏导航、分组、切换伞色、撤销重做、导出、独立草稿和场景切换。线稿两侧山墙分别检查低屋高与高起翘，未发现水平断缝。远景仍能察觉复用的屋面轮廓。
+- [ ] 真机复核密集瓦垄、细枝、伞骨和湿路纹理的移动稳定性。当前按主机位构图，其他角度需继续检查穿插。行人和归燕为静态造景。路面由环境着色器生成，路形暂未接入编辑器。

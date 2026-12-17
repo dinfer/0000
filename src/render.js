@@ -33,6 +33,7 @@ export function createScene(canvas, report) {
     minFilter: gl.LINEAR,
   })
   const uniforms = {
+    market: { value: false },
     selectedMesh: { value: 0 },
     paints: { value: paintTable() },
     treeBase: { value: [0, 0, 0] },
@@ -70,18 +71,23 @@ export function createScene(canvas, report) {
     in vec3 position,normal;
     in vec4 pigment,paintCoord;
     flat out int material;
+    out float depth;
     out vec3 p,N,color;
     out vec2 uv;
     void main(){
       p=paintCoord.xyz;
       uv=paintCoord.w==1. ? p.xz : paintCoord.w==0. ? p.zy : p.xy;
       N=normalize(transpose(mat3(viewMatrix))*normalMatrix*transpose(inverse(mat3(instanceMatrix)))*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
-      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
+      vec4 eye=modelViewMatrix*instanceMatrix*vec4(position,1.);
+      depth=-eye.z;
+      gl_Position=projectionMatrix*eye;
     }`,
       fragment: `#version 300 es
     precision highp float;
     uniform sampler2D grain;
     uniform float mode,light,selectedMesh;
+    uniform bool market;
+    in float depth;
     in vec3 p,N,color;
     in vec2 uv;
     flat in int material;
@@ -107,7 +113,18 @@ export function createScene(canvas, report) {
       vec3 v=vec3(noise(uv*14.),noise(uv*17.+24.),noise(uv*12.-52.));
       vec2 shift=(mat3(viewMatrix)*v).xy;
       brush=vec4(.5+shift*.7,.5+.61*v.x+f,(float(material)+selectedMesh*128.)/255.);
-      frag=vec4(c,1.);
+      float mist=0.;
+      if(market && mode>2.5){
+        if(material==${materials.plaster.id} || material==${materials.tile.id}){
+          float cloud=noise(uv*1.2)+.65*noise(uv*3.1)+.4*noise(uv*11.);
+          c-=vec3(.128,.105,.078)*smoothstep(.19,.51,cloud);
+          c+=vec3(.09,.091,.098)*smoothstep(.12,.54,-cloud);
+        }
+        mist=smoothstep(37.,70.,depth+f*3.);
+        c=mix(c,vec3(.936,.932,.897),mist*.96);
+        brush.z=mix(brush.z,.5,mist);
+      }
+      frag=vec4(c,1.-mist);
     }`,
     })
   const program = modelProgram(false)
@@ -141,7 +158,7 @@ export function createScene(canvas, report) {
     const x = (w * 5) / span,
       y = (h * 5) / span
     camera.orthographic({ left: -x, right: x, bottom: -y, top: y })
-    const distance = settings.stress ? 45 : 23
+    const distance = settings.stress || settings.market ? 45 : 23
     const r = distance * Math.cos(tilt)
     camera.position.set(
       targetPoint[0] + r * Math.sin(yaw),

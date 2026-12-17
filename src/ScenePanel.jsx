@@ -152,7 +152,9 @@ function Inspector(props) {
 export function ScenePanel(props) {
   const [locked, toggle] = useState(true)
   const [query, search] = useState('')
-  const [closed, fold] = useState(new Set())
+  const [closed, fold] = useState(
+    () => new Set(props.tree.roots.filter((n) => n.children.length > 5).map((n) => n.item.id)),
+  )
   const node = props.tree.nodes.get(props.selected)
   return (
     <div class="scene">

@@ -2,10 +2,11 @@ import { streets, street } from './stress.js'
 import { useState, useReducer, useRef, useEffect, useMemo } from 'preact/hooks'
 import { historyFor, reduceHistory } from './history'
 import { hierarchy, copyGroup, nextId } from './hierarchy'
-import { editorScene, loadScene, saveScene, newInstance } from './sceneData'
+import { market, editorScene, loadScene, saveScene, newInstance } from './sceneData'
 import { view, defaults } from './settings'
 import { inspectionInstance, inspectionView } from './inspect'
 
+const cameraKey = market ? 'moju-market-camera' : 'moju-camera'
 function cameraOf(params) {
   return Object.fromEntries(Object.keys(view).map((key) => [key, params[key]]))
 }
@@ -34,7 +35,7 @@ export function useEditor(open, tab) {
   const [play, setPlay] = useState(null)
   const [camera, move] = useState(() => {
     try {
-      return { ...cameraOf(scene.params), ...JSON.parse(localStorage.getItem('moju-camera')) }
+      return { ...cameraOf(scene.params), ...JSON.parse(localStorage.getItem(cameraKey)) }
     } catch {
       return cameraOf(scene.params)
     }
@@ -65,6 +66,7 @@ export function useEditor(open, tab) {
       ...scene.params,
       ...active,
       inspect: stress ? '' : subject,
+      market: market && !subject,
       stress,
       strategy,
       lod: open ? lod : -1,
@@ -124,7 +126,7 @@ export function useEditor(open, tab) {
   }, [scene])
   useEffect(() => {
     try {
-      localStorage.setItem('moju-camera', JSON.stringify(camera))
+      localStorage.setItem(cameraKey, JSON.stringify(camera))
     } catch {}
   }, [camera])
   useEffect(() => {
@@ -157,7 +159,7 @@ export function useEditor(open, tab) {
     setLod,
     setStrategy,
     stress,
-    resetCamera: () => navigate(() => (subject ? previewCamera(subject) : view)),
+    resetCamera: () => navigate(() => (subject ? previewCamera(subject) : market ? game : view)),
     resetArt: () => set({ ...defaults, ...game }),
     atGameCamera: Object.keys(view).every((key) => camera[key] === game[key]),
     applyCamera: () => set((p) => ({ ...p, ...camera })),
