@@ -59,10 +59,12 @@ export function createScene(canvas, report) {
     }),
   })
   stats.track(paint)
-  const program = new Program(gl, {
-    uniforms,
-    cullFace: null,
-    vertex: `#version 300 es
+  const modelProgram = (instanced) =>
+    new Program(gl, {
+      uniforms,
+      cullFace: null,
+      vertex: `#version 300 es
+    ${instanced ? 'in mat4 instanceMatrix;' : 'const mat4 instanceMatrix = mat4(1.);'}
     uniform mat4 modelViewMatrix,projectionMatrix,viewMatrix;
     uniform mat3 normalMatrix;
     in vec3 position,normal;
@@ -73,10 +75,10 @@ export function createScene(canvas, report) {
     void main(){
       p=paintCoord.xyz;
       uv=paintCoord.w==1. ? p.xz : paintCoord.w==0. ? p.zy : p.xy;
-      N=normalize(transpose(mat3(viewMatrix))*normalMatrix*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
-      gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+      N=normalize(transpose(mat3(viewMatrix))*normalMatrix*transpose(inverse(mat3(instanceMatrix)))*normal); color=pigment.rgb; material=int(round(pigment.a*255.));
+      gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);
     }`,
-    fragment: `#version 300 es
+      fragment: `#version 300 es
     precision highp float;
     uniform sampler2D grain;
     uniform float mode,light,selectedMesh;
@@ -107,8 +109,10 @@ export function createScene(canvas, report) {
       brush=vec4(.5+shift*.7,.5+.61*v.x+f,(float(material)+selectedMesh*128.)/255.);
       frag=vec4(c,1.);
     }`,
-  })
-  const models = createMeshes(gl, program, stats)
+    })
+  const program = modelProgram(false)
+  let instancedProgram
+  const models = createMeshes(gl, program, stats, () => (instancedProgram ??= modelProgram(true)))
   let gizmo
   let frame, settings, appliedMaterials, pixelsPerMetre
   function draw(now) {
@@ -134,14 +138,14 @@ export function createScene(canvas, report) {
       span = 10 * fit(bounds, w, h, settings) * zoom
     }
     pixelsPerMetre = span / 10
-    const detail = models.update(settings, pixelsPerMetre)
     const x = (w * 5) / span,
       y = (h * 5) / span
     camera.orthographic({ left: -x, right: x, bottom: -y, top: y })
-    const r = 23 * Math.cos(tilt)
+    const distance = settings.stress ? 45 : 23
+    const r = distance * Math.cos(tilt)
     camera.position.set(
       targetPoint[0] + r * Math.sin(yaw),
-      targetPoint[1] + 23 * Math.sin(tilt),
+      targetPoint[1] + distance * Math.sin(tilt),
       targetPoint[2] + r * Math.cos(yaw),
     )
     camera.lookAt(targetPoint)
@@ -151,6 +155,8 @@ export function createScene(canvas, report) {
     environment.update(settings)
     stats.begin()
     renderer.render({ scene: environment.root, camera, target })
+    // The environment pass has updated the camera matrices and frustum.
+    const detail = models.update(settings, pixelsPerMetre, camera, w, h)
     renderer.render({ scene: models.root, camera, target, clear: false })
     renderer.render({ scene: paint })
     const selected = settings.editing && instances.find((o) => o.id === settings.selected)
@@ -188,6 +194,7 @@ export function createScene(canvas, report) {
       environment.dispose()
       paint.geometry.remove()
       program.remove()
+      instancedProgram?.remove()
       paint.program.remove()
       gl.deleteTexture(grain.texture)
       for (const t of target.textures) gl.deleteTexture(t.texture)

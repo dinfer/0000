@@ -1,3 +1,4 @@
+import { streets, street } from './stress.js'
 import { useState, useReducer, useRef, useEffect, useMemo } from 'preact/hooks'
 import { historyFor, reduceHistory } from './history'
 import { hierarchy, copyGroup, nextId } from './hierarchy'
@@ -10,7 +11,11 @@ function cameraOf(params) {
 }
 function requestedSubject() {
   const key = new URLSearchParams(location.hash.slice(1)).get('inspect')
-  return inspectionInstance(key) ? key : ''
+  return Object.hasOwn(streets, key) || inspectionInstance(key) ? key : ''
+}
+
+function previewCamera(key) {
+  return streets[key] ? { ...view, centerX: 0, centerY: 1.5, zoom: 0.72, tilt: 0.68 } : inspectionView(key)
 }
 
 export function useEditor(open, tab) {
@@ -23,7 +28,9 @@ export function useEditor(open, tab) {
   const [axis, switchAxis] = useState('place')
   const [lod, setLod] = useState(-1)
   const [subject, show] = useState(requestedSubject)
-  const [detail, setDetail] = useState(() => inspectionView(subject))
+  const [strategy, setStrategy] = useState(2)
+  const stress = !!streets[subject]
+  const [detail, setDetail] = useState(() => previewCamera(subject))
   const [play, setPlay] = useState(null)
   const [camera, move] = useState(() => {
     try {
@@ -46,12 +53,23 @@ export function useEditor(open, tab) {
   const modify = (id, fn) => edit((items) => items.map((o) => (o.id === id ? fn(o) : o)))
   const editing = open && tab === '场景' && !subject
   const tree = useMemo(() => hierarchy(scene.instances), [scene.instances])
-  const instances = useMemo(() => (subject ? [inspectionInstance(subject)] : tree.order), [subject, tree])
+  const instances = useMemo(
+    () =>
+      streets[subject] ? street(streets[subject]) : subject ? [inspectionInstance(subject)] : tree.order,
+    [subject, tree],
+  )
   const game = useMemo(() => cameraOf(scene.params), [scene.params])
   const active = subject ? detail : open ? camera : (play ?? game)
   const params = useMemo(
-    () => ({ ...scene.params, ...active, inspect: subject, lod: open ? lod : -1 }),
-    [scene.params, active, subject, open, lod],
+    () => ({
+      ...scene.params,
+      ...active,
+      inspect: stress ? '' : subject,
+      stress,
+      strategy,
+      lod: open ? lod : -1,
+    }),
+    [scene.params, active, subject, open, lod, stress, strategy],
   )
   const navigate = subject
     ? setDetail
@@ -85,13 +103,13 @@ export function useEditor(open, tab) {
       location.pathname + location.search + (key ? '#inspect=' + key : ''),
     )
     show(key)
-    setDetail(inspectionView(key))
+    setDetail(previewCamera(key))
   }
   useEffect(() => {
     const sync = () => {
       const key = requestedSubject()
       show(key)
-      setDetail(inspectionView(key))
+      setDetail(previewCamera(key))
     }
     window.addEventListener('hashchange', sync)
     return () => window.removeEventListener('hashchange', sync)
@@ -137,7 +155,9 @@ export function useEditor(open, tab) {
     history,
     dispatch,
     setLod,
-    resetCamera: () => navigate(() => (subject ? inspectionView(subject) : view)),
+    setStrategy,
+    stress,
+    resetCamera: () => navigate(() => (subject ? previewCamera(subject) : view)),
     resetArt: () => set({ ...defaults, ...game }),
     atGameCamera: Object.keys(view).every((key) => camera[key] === game[key]),
     applyCamera: () => set((p) => ({ ...p, ...camera })),

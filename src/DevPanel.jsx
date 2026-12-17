@@ -1,3 +1,4 @@
+import { strategies } from './stress.js'
 import { useLayoutEffect, useRef } from 'preact/hooks'
 import { Choices, Sliders, Section } from './Controls'
 import { AssetPanel } from './AssetPanel'
@@ -26,45 +27,90 @@ export function Metrics({ metrics, continuous }) {
 }
 
 const previews = { 全景: '', 民居: 'residence', 枯树: 'bareTree', 草丛: 'tuft' }
+const workloads = { 当前场景: '', '9 栋': 'street9', '49 栋': 'street49' }
 const levels = ['自动', '近景', '中景', '远景']
 function DetailPanel({ editor, metrics }) {
   const { subject, inspect, params, setLod, navigate } = editor
   const current = Object.keys(previews).find((name) => previews[name] === subject)
   const detail = metrics?.detail
   return (
-    <Section title={'细节层级 · ' + (subjects[subject] ?? '全景')} reset={() => setLod(-1)}>
-      <Choices options={Object.keys(previews)} value={current} change={(name) => inspect(previews[name])} />
-      <Choices
-        options={levels}
-        value={levels[params.lod + 1]}
-        change={(name) => setLod(levels.indexOf(name) - 1)}
-      />
-      <Sliders
-        items={cameraControls}
-        params={params}
-        adjust={(key, value) => navigate((p) => ({ ...p, [key]: value }))}
-      />
-      {detail && (
-        <div class="lod-summary">
-          <div>
-            {detail.counts.map((count, i) => (
-              <span key={i} data-active={count > 0}>
-                {levels[i + 1]} <b>{count}</b>
+    <>
+      <Section title="街区压测" reset={editor.stress ? editor.resetCamera : undefined}>
+        <Choices
+          options={Object.keys(workloads)}
+          value={Object.keys(workloads).find((k) => workloads[k] === (editor.stress ? subject : ''))}
+          change={(name) => inspect(workloads[name])}
+        />
+        {editor.stress && (
+          <>
+            <Choices
+              options={strategies}
+              value={strategies[params.strategy]}
+              change={(name) => editor.setStrategy(strategies.indexOf(name))}
+            />
+            {detail && (
+              <div class="lod-summary">
+                <div>
+                  <span>
+                    已提交{' '}
+                    <b>
+                      {detail.submitted} / {detail.counts.reduce((a, b) => a + b, 0)}
+                    </b>
+                  </span>
+                  <span>
+                    绘制 <b>{metrics.draws}</b> 次 · <b>{metrics.triangles.toLocaleString()}</b> 面
+                  </span>
+                </div>
+              </div>
+            )}
+            <small>每栋含 1 树 3 草 · 独立机位，不写入草稿 · 关闭 Dev 可全屏</small>
+          </>
+        )}
+      </Section>
+      <Section
+        title={editor.stress ? '街区细节' : '细节层级 · ' + (subjects[subject] ?? '全景')}
+        reset={() => setLod(-1)}
+      >
+        {!editor.stress && (
+          <Choices
+            options={Object.keys(previews)}
+            value={current}
+            change={(name) => inspect(previews[name])}
+          />
+        )}
+        <Choices
+          options={levels}
+          value={levels[params.lod + 1]}
+          change={(name) => setLod(levels.indexOf(name) - 1)}
+        />
+        <Sliders
+          items={cameraControls}
+          params={params}
+          adjust={(key, value) => navigate((p) => ({ ...p, [key]: value }))}
+        />
+        {detail && (
+          <div class="lod-summary">
+            <div>
+              {detail.counts.map((count, i) => (
+                <span key={i} data-active={count > 0}>
+                  {levels[i + 1]} <b>{count}</b>
+                </span>
+              ))}
+            </div>
+
+            <div>
+              <span>
+                对象面数 <b>{detail.faces.toLocaleString()}</b>
               </span>
-            ))}
+              <span>
+                顶点缓冲 <b>{(detail.bytes / 1048576).toFixed(2)} MiB</b>
+              </span>
+            </div>
           </div>
-          <div>
-            <span>
-              对象面数 <b>{detail.faces.toLocaleString()}</b>
-            </span>
-            <span>
-              顶点缓冲 <b>{(detail.bytes / 1048576).toFixed(2)} MiB</b>
-            </span>
-          </div>
-        </div>
-      )}
-      <small>自动按画面大小分档 · 手动切换保持机位，关闭 Dev 恢复自动</small>
-    </Section>
+        )}
+        <small>自动按画面大小分档 · 手动切换保持机位，关闭 Dev 恢复自动</small>
+      </Section>
+    </>
   )
 }
 function Performance({ metrics, continuous, run, pinned, pin }) {

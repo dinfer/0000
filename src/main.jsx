@@ -6,7 +6,7 @@ import { useEditor } from './useEditor'
 import './style.css'
 
 function App() {
-  const [tab, selectTab] = useState('场景')
+  const [tab, selectTab] = useState(location.hash.startsWith('#inspect=street') ? '性能' : '场景')
   const [open, toggle] = useState(false)
   const [continuous, run] = useState(false)
   const [pinned, pin] = useState(false)
@@ -14,7 +14,7 @@ function App() {
   const editor = useEditor(open, tab)
   const { params, set, history, dispatch, subject, inspect } = editor
   const select = (name) => {
-    if (subject && name === '场景') inspect('')
+    if (subject && (name === '场景' || (editor.stress && name !== '性能'))) inspect('')
     selectTab(name)
   }
   return (
@@ -26,7 +26,7 @@ function App() {
     >
       <Viewport {...editor} continuous={continuous} report={report} />
       <header>
-        {open && (
+        {open && !editor.stress && (
           <div class="history">
             <button disabled={!history.past.length} onClick={() => dispatch({ type: 'undo' })}>
               ↶ 撤销

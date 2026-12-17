@@ -2,6 +2,7 @@
 export function frameStats(report) {
   let draws,
     triangles,
+    running = false,
     start,
     last,
     frames = 0,
@@ -20,8 +21,16 @@ export function frameStats(report) {
       draws = triangles = 0
     },
     end(now, continuous, detail) {
-      const key = [draws, triangles, continuous, ...detail.counts, detail.faces, detail.bytes].join('/')
-      if (!continuous || !last || now - last > 1500 || lastKey !== key) {
+      const key = [
+        draws,
+        triangles,
+        continuous,
+        ...detail.counts,
+        detail.faces,
+        detail.bytes,
+        detail.submitted,
+      ].join('/')
+      if (!continuous || !running || now - last > 1500) {
         start = now
         frames = 0
         if (lastKey !== key || continuous) report({ detail, draws, triangles })
@@ -34,6 +43,7 @@ export function frameStats(report) {
           start = now
         }
       }
+      running = continuous
       lastKey = key
       last = now
     },
